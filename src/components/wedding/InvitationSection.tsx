@@ -6,6 +6,7 @@ import FlowerCorner from "@/components/decorations/FlowerCorner";
 import FloralDivider from "@/components/decorations/FloralDivider";
 import Mandala from "@/components/decorations/Mandala";
 import Reveal from "@/components/ui/Reveal";
+import ScriptName from "@/components/ui/ScriptName";
 
 interface InvitationSectionProps {
   data: WeddingData;
@@ -61,7 +62,12 @@ function FamilyBlock({
 }) {
   const rows = [
     partner.grandparents && { label: grandLabel, names: partner.grandparents },
-    { label: childLabel, names: `Smt. ${partner.mother} & Shri ${partner.father}` },
+    {
+      label: childLabel,
+      names: partner.mother
+        ? `Smt. ${partner.mother} & Shri ${partner.father}`
+        : `Shri ${partner.father}`,
+    },
   ].filter((row): row is { label: string; names: string } => Boolean(row));
 
   return (
@@ -72,7 +78,7 @@ function FamilyBlock({
 
       <Reveal variant={variant} delay={delay + 100}>
         <p className="mt-4 text-center font-script text-5xl leading-tight text-maroon-700 sm:text-6xl lg:text-7xl">
-          {partner.name}
+          <ScriptName text={partner.name} />
         </p>
       </Reveal>
 
@@ -159,7 +165,13 @@ export default function InvitationSection({ data }: InvitationSectionProps) {
               their son's wedding, as a traditional groom's-side card reads. */}
           <Reveal delay={300}>
             <p className="mt-6 font-display text-xl font-semibold text-maroon-800 sm:text-2xl">
-              <PairedNames names={`Shri ${groom.father} & Smt. ${groom.mother}`} />
+              <PairedNames
+                names={
+                  groom.mother
+                    ? `Shri ${groom.father} & Smt. ${groom.mother}`
+                    : `Shri ${groom.father}`
+                }
+              />
             </p>
 
             {/* Maroon → rose → saffron, the card's own colours, so the

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { NavItem } from "@/types/wedding";
+import ScriptName from "@/components/ui/ScriptName";
 
 interface NavbarProps {
   items: NavItem[];
@@ -129,7 +130,7 @@ export default function Navbar({ items, coupleName, onDark = false }: NavbarProp
                   light ? "text-cream-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" : "text-maroon-700"
                 }`}
               >
-                {coupleName}
+                <ScriptName text={coupleName} />
               </span>
             </Link>
 

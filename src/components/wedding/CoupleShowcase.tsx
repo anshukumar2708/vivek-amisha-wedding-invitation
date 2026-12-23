@@ -4,6 +4,7 @@ import FloralDivider from "@/components/decorations/FloralDivider";
 import Mandala from "@/components/decorations/Mandala";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
+import ScriptName from "@/components/ui/ScriptName";
 
 interface CoupleShowcaseProps {
   groom: Partner;
@@ -82,7 +83,7 @@ function ShowcaseStack({
               }`}
             >
               <span className="font-script text-2xl text-cream-100 sm:text-3xl">
-                {partner.shortName}
+                <ScriptName text={partner.shortName} />
               </span>
               <span className="mt-0.5 block font-serif-alt text-[0.6rem] tracking-[0.24em] text-marigold-300 uppercase">
                 {hero.caption}

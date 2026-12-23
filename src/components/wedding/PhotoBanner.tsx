@@ -32,14 +32,11 @@ const TYPE_AFTER_OPEN_MS = 700;
 const WIDE_MEDIA = "(orientation: landscape)";
 
 /**
- * The photo's frame. It has exactly the photo's shape - 3:4 on portrait
- * screens, 3:2 on landscape ones - so the picture fills it without losing an
- * edge. Its size comes from `--photo-w` on the section; the title gets the
- * space below it.
+ * The photo's frame: the whole banner, edge to edge, on every screen. The
+ * photo covers it and is cropped to fit; each slide's `focus` keeps the faces
+ * in view.
  */
-const PHOTO_FRAME =
-  "absolute top-0 left-1/2 aspect-[3/4] w-[var(--photo-w)] -translate-x-1/2 overflow-hidden " +
-  "landscape:top-6 landscape:aspect-[3/2] landscape:rounded-2xl landscape:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] landscape:ring-4 landscape:ring-cream-100/85";
+const PHOTO_FRAME = "absolute inset-0 overflow-hidden";
 
 /**
  * Both copies of a slide's photo as one `<picture>`: the browser downloads
@@ -55,18 +52,16 @@ function pictureProps(slide: BannerSlide, first: boolean) {
     loading: "eager" as const,
     fetchPriority: first ? ("high" as const) : undefined,
   };
-  const {
-    props: { srcSet: wide },
-  } = getImageProps({ ...common, src: slide.srcWide, width: 1800, height: 1200 });
+  const wide = slide.srcWide
+    ? getImageProps({ ...common, src: slide.srcWide, width: 1800, height: 1200 }).props.srcSet
+    : undefined;
   const { props: img } = getImageProps({ ...common, src: slide.src, width: 1200, height: 1600 });
   return { wide, img };
 }
 
 /**
- * One slide: the whole photograph in its frame, over a blurred, darkened copy
- * of itself that fills the rest of the screen, so there are never bars. The
- * slow camera move and the title's shading run on that backdrop only: the
- * real photo is never zoomed or shaded.
+ * One slide: the photograph across the full width of the screen, with a slow
+ * camera move and a maroon shading at the bottom so the title stays readable.
  */
 function SlidePhoto({
   slide,
@@ -79,40 +74,25 @@ function SlidePhoto({
   first: boolean;
   animation?: string;
 }) {
-  // Both layers use the same copy, so they share one download.
   const { wide, img } = pictureProps(slide, first);
 
   return (
-    <>
+    <div className={PHOTO_FRAME}>
       <picture>
-        <source media={WIDE_MEDIA} srcSet={wide} />
+        {wide ? <source media={WIDE_MEDIA} srcSet={wide} /> : null}
         <img
           {...img}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-[0.55] saturate-125"
-          style={{ ...img.style, animation }}
+          alt={alt}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ ...img.style, objectPosition: slide.focus, animation }}
         />
       </picture>
-      {/* Landscape: shading behind the title, which sits below the photo.
-          Maroon, to match the theme. The photo is drawn over it. */}
+      {/* The title sits on the bottom of the photo, over this shading. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(100%-var(--photo-h)+2rem)] bg-gradient-to-t from-maroon-900/90 via-maroon-900/60 to-transparent portrait:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-maroon-900/90 via-maroon-900/45 to-transparent landscape:h-[48%]"
       />
-      <div className={PHOTO_FRAME}>
-        <picture>
-          <source media={WIDE_MEDIA} srcSet={wide} />
-          <img {...img} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
-        </picture>
-        {/* Portrait: the title sits on the bottom of the photo, over this
-            shading, so it stays readable on light photos. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-maroon-900/90 via-maroon-900/45 to-transparent landscape:hidden"
-        />
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -226,12 +206,10 @@ export default function PhotoBanner({
         touchStartX.current = null;
         if (Math.abs(travel) >= SWIPE_PX) step(travel < 0 ? 1 : -1);
       }}
-      // --photo-w / --photo-h: the photo frame's width, and the height it takes
-      // from the top of the banner. Portrait screens: the full screen width and
-      // 4:3 tall, and the banner is exactly that tall, with the title on the
-      // bottom of the photo. Landscape screens: the banner fills the screen,
-      // with a 3:2 frame as large as fits above the title.
-      className="relative isolate flex h-(--photo-h) w-full flex-col overflow-hidden bg-maroon-900 [--photo-w:100vw] landscape:h-svh [--photo-h:calc(var(--photo-w)*4/3)] landscape:[--photo-w:min(calc(100vw-4rem),calc((100svh-clamp(8rem,26svh,14rem)-1.5rem)*1.5))] landscape:[--photo-h:calc(var(--photo-w)/1.5+1.5rem)]"
+      // Full width on every screen. Portrait screens (phones, tablets): as
+      // tall as the photo's own 3:4 shape, never taller than the screen.
+      // Landscape screens (laptops, desktops): the whole screen.
+      className="relative isolate flex h-[min(calc(100vw*4/3),100svh)] w-full flex-col overflow-hidden bg-maroon-900 landscape:h-svh"
     >
       {slides.map((slide, index) => {
         const isActive = index === active;
@@ -296,9 +274,8 @@ export default function PhotoBanner({
         </div>
       )}
 
-      {/* Phones: the title sits on the bottom of the photo. Wide screens: it
-          fills the space below the photo, centred in it. */}
-      <div className="absolute inset-x-0 bottom-0 flex w-full flex-col justify-center px-4 pb-[2.125rem] text-center drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)] landscape:static landscape:mt-(--photo-h) landscape:flex-1 landscape:px-24 landscape:pt-2 landscape:pb-3">
+      {/* The title sits on the bottom of the photo on every screen. */}
+      <div className="absolute inset-x-0 bottom-0 flex w-full flex-col justify-center px-4 pb-[2.125rem] text-center drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)] landscape:px-24 landscape:pb-[clamp(1.25rem,6svh,3.5rem)]">
         <Reveal variant="up" delay={200}>
           <h1
             id="banner-heading"

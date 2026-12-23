@@ -56,7 +56,7 @@ const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
  * bump `?v=` here and in page.tsx - WhatsApp,
  * Facebook and others cache previews by image URL.
  */
-const SHARE_IMAGE_PATH = "/og-image.jpg?v=3";
+const SHARE_IMAGE_PATH = "/og-image.jpg?v=5";
 
 const shareImage = {
   url: SHARE_IMAGE_PATH,
@@ -98,14 +98,15 @@ export const metadata: Metadata = {
     "vivah nimantran",
     "Indian wedding",
     "Hindu wedding",
-    "Marwari wedding",
+    "Chhattisgarh wedding",
     "shubh vivah",
-    "ganesh sthapana",
-    "tilak samaroh",
-    "ladies sangeet",
+    "haldi",
+    "mayan",
+    "panigrahan",
     "ashirwad samaroh",
-    "पवन सैदावत",
-    "शिवानी पुरोहित",
+    "विवेक चन्द्राकर",
+    "अमिषा चन्द्राकर",
+    "मंगल परिणय",
     "परिणयोत्सव",
     "शादी का निमंत्रण",
     "विवाह निमंत्रण",
@@ -116,7 +117,7 @@ export const metadata: Metadata = {
     dateRange,
   ],
   alternates: { canonical: "/" },
-  // Where the wedding is, for "wedding in Tilda Newra"-style local searches.
+  // Where the wedding is, for "wedding in Bhansoj"-style local searches.
   other: { "geo.region": "IN-CT", "geo.placename": venue.city.split(",")[0] },
   ...(googleVerification || bingVerification
     ? {

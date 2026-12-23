@@ -6,6 +6,7 @@ import HangingFlowers from "@/components/decorations/HangingFlowers";
 import Mandala from "@/components/decorations/Mandala";
 import Reveal from "@/components/ui/Reveal";
 import ScrollLink from "@/components/ui/ScrollLink";
+import ScriptName from "@/components/ui/ScriptName";
 
 interface FinalInvitationProps {
   data: WeddingData;
@@ -58,7 +59,7 @@ export default function FinalInvitation({ data }: FinalInvitationProps) {
             id="final-invitation-heading"
             className="gold-text font-script text-5xl leading-tight sm:text-6xl lg:text-7xl"
           >
-            {groom.shortName} &amp; {bride.shortName}
+            <ScriptName text={`${groom.shortName} & ${bride.shortName}`} />
           </h2>
 
           <p className="mt-6 font-serif-alt text-sm tracking-[0.2em] text-cream-100 uppercase sm:text-base">

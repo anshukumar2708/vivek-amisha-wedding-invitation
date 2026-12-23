@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 
 import Mandala from "@/components/decorations/Mandala";
 import { TypedText, useTypewriter } from "@/components/ui/Typewriter";
+import ScriptName from "@/components/ui/ScriptName";
 
 /** The button's label, typed in letter by letter, over and over. */
 const BUTTON_LABEL = "Open Invitation";
@@ -324,9 +325,9 @@ export default function WelcomeGate({ groomName, brideName, dateLabel }: Welcome
               side === "left" ? "-right-12" : "-left-12"
             }`}
           >
-            {groomName[0]}
+            <ScriptName text={groomName[0]} />
             <span className="mx-0.5 text-lg">♥</span>
-            {brideName[0]}
+            <ScriptName text={brideName[0]} />
           </span>
         </div>
       ))}
@@ -390,9 +391,13 @@ export default function WelcomeGate({ groomName, brideName, dateLabel }: Welcome
             id="welcome-heading"
             className="gold-text mt-[clamp(0.75rem,3.5dvh,2.5rem)] flex flex-col items-center pb-2 font-script text-[clamp(2.75rem,8dvh,4.5rem)] leading-tight sm:mt-4 sm:text-7xl"
           >
-            <span>{groomName}</span>
+            <span>
+              <ScriptName text={groomName} />
+            </span>
             <span className="text-[clamp(1.75rem,5dvh,2.75rem)] sm:text-5xl">&amp;</span>
-            <span>{brideName}</span>
+            <span>
+              <ScriptName text={brideName} />
+            </span>
           </h2>
 
           <div className="mt-[clamp(0.75rem,3.5dvh,2.5rem)] flex items-center gap-3 sm:mt-4">

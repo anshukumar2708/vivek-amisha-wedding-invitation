@@ -72,7 +72,7 @@ function PartnerCard({
         </p>
 
         <dl className="mt-7 grid w-full max-w-xs grid-cols-2 gap-3 border-t border-gold-500/30 pt-5">
-          <div>
+          <div className={partner.mother ? undefined : "col-span-2"}>
             <dt className="font-serif-alt text-[0.6rem] tracking-[0.2em] text-marigold-600 uppercase">
               Father
             </dt>
@@ -80,14 +80,16 @@ function PartnerCard({
               {partner.father}
             </dd>
           </div>
-          <div>
-            <dt className="font-serif-alt text-[0.6rem] tracking-[0.2em] text-marigold-600 uppercase">
-              Mother
-            </dt>
-            <dd className="mt-1 font-display text-base font-semibold text-maroon-800 sm:text-lg">
-              {partner.mother}
-            </dd>
-          </div>
+          {partner.mother ? (
+            <div>
+              <dt className="font-serif-alt text-[0.6rem] tracking-[0.2em] text-marigold-600 uppercase">
+                Mother
+              </dt>
+              <dd className="mt-1 font-display text-base font-semibold text-maroon-800 sm:text-lg">
+                {partner.mother}
+              </dd>
+            </div>
+          ) : null}
 
           {partner.address ? (
             <div className="col-span-2 border-t border-gold-500/25 pt-4">

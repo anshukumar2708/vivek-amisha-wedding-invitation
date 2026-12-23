@@ -26,7 +26,8 @@ export interface Partner {
   /** "Groom" | "Bride" — used for headings and aria labels. */
   title: string;
   father: string;
-  mother: string;
+  /** Omit when the card does not name her; the line then shows the father only. */
+  mother?: string;
   /**
    * Grandparents as printed on the invitation card, honorifics included
    * (e.g. "Late Smt. … & Late Shri …"). Omit to leave the line out.
@@ -143,11 +144,13 @@ export interface Venue {
 }
 
 export interface BannerSlide {
-  /** Portrait 3:4 photo, shown on portrait screens (phones). */
+  /** The photo. It always fills the banner's full width, cropped to fit. */
   src: string;
-  /** Landscape 3:2 version, shown on landscape screens (laptops, desktops). */
-  srcWide: string;
+  /** Optional landscape copy, shown instead on landscape screens (laptops, desktops). */
+  srcWide?: string;
   alt: string;
+  /** CSS `object-position` for the crop, keeping faces in view. Omit for the centre. */
+  focus?: string;
 }
 
 export interface FamilyGroup {

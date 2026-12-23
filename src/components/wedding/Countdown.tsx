@@ -11,6 +11,7 @@ import MarigoldBorder from "@/components/decorations/MarigoldBorder";
 import Reveal from "@/components/ui/Reveal";
 import ScratchHeart from "@/components/ui/ScratchHeart";
 import { celebrate } from "@/lib/confetti";
+import ScriptName from "@/components/ui/ScriptName";
 
 /** What each scratch heart hides, in the order the date reads. */
 const DATE_PART_LABELS = [
@@ -247,7 +248,7 @@ export default function Countdown({
               🎉
             </p>
             <p className="mt-4 font-script text-3xl text-marigold-300 sm:text-4xl">
-              {coupleName} are married!
+              <ScriptName text={`${coupleName} are married!`} />
             </p>
             <p className="mt-4 text-cream-200/85">
               Thank you for celebrating with us. The shehnai has played, the pheras are
