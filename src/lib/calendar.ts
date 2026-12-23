@@ -109,12 +109,12 @@ function fold(line: string): string {
  * RFC 5545 calendar with one VEVENT per event — works with Apple Calendar,
  * Outlook and most other clients. Each event carries a reminder a day before.
  */
-export function buildIcs(events: CalendarEventInput[]): string {
+function buildIcs(events: CalendarEventInput[]): string {
   const stamp = toCalendarStamp(new Date().toISOString());
 
   const vevents = events.flatMap((event) => [
     "BEGIN:VEVENT",
-    `UID:${event.id}-${toCalendarStamp(event.start)}@pranjal-weds-shriya`,
+    `UID:${event.id}-${toCalendarStamp(event.start)}@vivek-weds-amisha`,
     `DTSTAMP:${stamp}`,
     `DTSTART:${toCalendarStamp(event.start)}`,
     `DTEND:${toCalendarStamp(event.end)}`,

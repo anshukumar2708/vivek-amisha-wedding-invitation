@@ -28,7 +28,7 @@ interface Piece {
   ttl: number;
 }
 
-export interface BurstOptions {
+interface BurstOptions {
   /** Where the popper fires from, in viewport px. */
   x: number;
   y: number;
@@ -130,7 +130,7 @@ function tick() {
 }
 
 /** Fires one party popper. Safe to call repeatedly; bursts share one canvas. */
-export function burst({ x, y, count = 60, angle = -90, spread = 70, speed = 11 }: BurstOptions) {
+function burst({ x, y, count = 60, angle = -90, spread = 70, speed = 11 }: BurstOptions) {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 

@@ -39,22 +39,6 @@ const THEMES: Record<EventTheme, ThemeStyle> = {
     overlay: "from-marigold-500/45 via-marigold-400/10 to-transparent",
     motif: "🌼 ✦ 🌻 ✦ 🌼",
   },
-  mehendi: {
-    surface:
-      "bg-gradient-to-br from-leaf-100 via-cream-100 to-leaf-300/40 border-leaf-500/45",
-    badge: "bg-gradient-to-r from-leaf-500 to-leaf-700 text-cream-100",
-    accent: "text-leaf-700",
-    overlay: "from-leaf-700/45 via-leaf-500/10 to-transparent",
-    motif: "🌿 ✦ 🍃 ✦ 🌿",
-  },
-  sangeet: {
-    surface:
-      "bg-gradient-to-br from-rose-pink-200/60 via-cream-100 to-royal-500/15 border-rose-pink-500/45",
-    badge: "bg-gradient-to-r from-rose-pink-500 to-royal-600 text-cream-100",
-    accent: "text-rose-pink-600",
-    overlay: "from-royal-600/50 via-rose-pink-500/10 to-transparent",
-    motif: "🎶 ✦ 💃 ✦ 🎶",
-  },
   // The wedding itself (Shubh Vivah): the dark maroon-and-gold card, with
   // "The Big Day" ribbon, so it stands out from the ceremonies before it.
   barat: {

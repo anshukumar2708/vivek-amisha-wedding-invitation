@@ -57,10 +57,7 @@
   --shadow-petal: 0 18px 45px -20px rgba(107, 15, 26, 0.45);
   --shadow-gold: 0 0 0 1px rgba(201, 162, 39, 0.35), 0 20px 50px -24px rgba(107, 15, 26, 0.5);
 
-  --animate-float-slow: floatY 9s ease-in-out infinite;
-  --animate-sway: sway 7s ease-in-out infinite;
   --animate-spin-slow: spin 42s linear infinite;
-  --animate-twinkle: twinkle 4s ease-in-out infinite;
 }
 
 /* ------------------------------------------------------------------
@@ -338,16 +335,6 @@
   }
 }
 
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(-3deg);
-  }
-  50% {
-    transform: rotate(3deg);
-  }
-}
-
 @keyframes twinkle {
   0%,
   100% {
@@ -357,29 +344,6 @@
   50% {
     opacity: 1;
     transform: scale(1.1);
-  }
-}
-
-@keyframes petal-fall {
-  0% {
-    transform: translate3d(0, -12vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: var(--petal-opacity, 0.7);
-  }
-  90% {
-    opacity: var(--petal-opacity, 0.7);
-  }
-  100% {
-    transform: translate3d(var(--petal-drift, 40px), 112vh, 0) rotate(540deg);
-    opacity: 0;
-  }
-}
-
-@keyframes draw-line {
-  to {
-    stroke-dashoffset: 0;
   }
 }
 

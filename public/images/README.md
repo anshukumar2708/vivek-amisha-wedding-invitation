@@ -1,32 +1,21 @@
-The couple's photographs. Everything here is wired up from `src/data/wedding.ts`
-as `/images/<file>` — no component references a filename directly. Each folder
-holds the photos for one section of the page.
+The site's images. Photographs are wired up from `src/data/wedding.ts` as
+`/images/<file>`.
 
-## Folders
+| File / folder | Used for |
+| --- | --- |
+| `couple/image1.jpeg` | The couple's photograph: the banner and the showcase |
+| `couple/web/` | Crops of `image1.jpeg` made by `npm run photos`: round portraits (`*-portrait.jpg`) and 3:4 solo frames for the showcase |
+| `ceremonies/` | One stock photo per ceremony card, from Pexels (free licence) |
+| `cards/cards.jpeg` | The printed invitation card: the source of every name, date and place. Not shown on the site |
+| `ganesh.png` | The Ganesha line drawing on the invitation card |
+| `placeholder.svg` | Shown automatically if an image fails to load |
 
-| Folder | Section | Data field |
-| --- | --- | --- |
-| `banner/` | Full-screen slideshow at the top of the page | `banner` |
-| `couple/groom/` | Groom's collage in "The Bride & Groom" (first file is the large frame) | `groom.gallery` |
-| `couple/bride/` | Bride's collage in "The Bride & Groom" (first file is the large frame) | `bride.gallery` |
-| `ceremonies/` | The five ceremony cards — see [its README](ceremonies/README.md) | `events[].image` |
-| `placeholder.svg` | Marigold "photograph coming soon" card | Automatic fallback when an image fails to load |
+## Swapping the couple photo
 
-Banner photos are all 1600×1066 (3:2), cropped like `engagement.jpeg`: the
-couple fills the frame with their faces in the upper third, so the title over
-the bottom never covers them. Crop any new banner photo the same way.
+Replace `couple/image1.jpeg`, adjust the crop boxes in
+`scripts/couple-photos.mjs` so each one frames the right face, and run
+`npm run photos`. It also rebuilds `public/og-image.jpg`, the link preview.
 
-The boat-lake photo appears in both `banner/` and `couple/groom/` on purpose, so
-each folder stays self-contained.
-
-Photos for the hidden sections (hero, couple cards, story, family, gallery,
-venues) were removed. Restore them from git history if those sections are
-switched back on.
-
-## Adding or swapping photos
-
-Resize to about 2400px on the long edge before adding — camera originals are
-far too heavy for the page. Drop the file in the section's folder and point at
-it from `src/data/wedding.ts`. Set a `focus` (a CSS `object-position`, e.g.
-`"50% 30%"`) alongside the `src` so faces survive the crop; for the banner, it
-decides which slice of a landscape photo a phone screen shows.
+Set a `focus` (a CSS `object-position`, e.g. `"50% 38%"`) next to a photo's
+`src` so faces survive the crop. For the banner it decides which band of the
+tall photo a wide screen shows.

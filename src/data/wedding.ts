@@ -31,9 +31,6 @@ import type { WeddingData } from "@/types/wedding";
 /** A photograph from `public/images/`. */
 const photo = (name: string) => `/images/${name}`;
 
-/** Used wherever no real photograph exists yet. */
-const PLACEHOLDER = photo("placeholder.svg");
-
 /** The couple's photograph: Vivek and Amisha seated together on a sofa. */
 const COUPLE = photo("couple/image1.jpeg");
 
@@ -44,7 +41,7 @@ const VENUE_MAP_QUERY = "Bhansoj, Arang, Raipur, Chhattisgarh";
 const VENUE_MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=Bhansoj+Arang+Raipur+Chhattisgarh";
 
-export const weddingData: WeddingData = {
+const weddingData: WeddingData = {
   hashtag: "#VivekWedsAmisha",
   dateRange: "24 January 2027",
   // Barat Prasthan & Panigrahan at Godhuli bela, 24 January 2027.
@@ -53,8 +50,6 @@ export const weddingData: WeddingData = {
   invitationMessage:
     // `\n` splits it over two lines on the invitation card.
     "invite you and your family to their son's wedding\nYou all are cordially invited",
-  finalInvitationMessage:
-    "By the boundless grace of the Almighty and the blessings of our ancestors, Vivek and Amisha begin their new life together. Please grace the occasion and bless the newlyweds.",
 
   groom: {
     name: "Vivek Chandrakar",
@@ -132,8 +127,6 @@ export const weddingData: WeddingData = {
       icon: "🌼",
       image: photo("ceremonies/sakdi-rakhi.jpg"),
       alt: "Women of the family in yellow sarees celebrating a pre-wedding ritual together",
-      focus: "50% 50%",
-      calendar: true,
     },
     {
       id: "barat-panigrahan",
@@ -152,8 +145,6 @@ export const weddingData: WeddingData = {
       icon: "🔥",
       image: photo("ceremonies/shubh-vivah.jpg"),
       alt: "A bride and groom seated together during their Hindu wedding rituals, blessed by their families",
-      focus: "50% 45%",
-      calendar: true,
     },
     {
       id: "ashirwad-samaroh",
@@ -170,73 +161,8 @@ export const weddingData: WeddingData = {
       icon: "🪔",
       image: photo("ceremonies/bhaat.jpg"),
       alt: "Hands holding an aarti thali with lit diyas, ready to welcome the guests",
-      focus: "50% 50%",
-      calendar: true,
     },
   ],
-
-  story: [
-    {
-      id: "families",
-      title: "Two Families Meet",
-      date: "2026",
-      description:
-        "With the blessings of our elders, the Chandrakar families of Nara and Ghuchapali came together.",
-      icon: "🏡",
-      image: COUPLE,
-      alt: "Vivek and Amisha seated together on a sofa",
-      focus: "50% 45%",
-    },
-    {
-      id: "wedding",
-      title: "The Wedding Day",
-      date: "24 January 2027",
-      description:
-        "At the sacred hour of Godhuli, they set out on a new life together. And you are invited.",
-      icon: "🪔",
-    },
-  ],
-
-  groomFamily: {
-    title: "Groom's Family",
-    subtitle: "The Chandrakar family of Nara (Bhansoj) welcomes you with folded hands",
-    parents: [
-      {
-        name: "Salik Ram Chandrakar",
-        role: "Father of the Groom",
-        image: PLACEHOLDER,
-        alt: "Portrait of Salik Ram Chandrakar, father of the groom",
-      },
-      {
-        name: "Indrani Chandrakar",
-        role: "Mother of the Groom",
-        image: PLACEHOLDER,
-        alt: "Portrait of Indrani Chandrakar, mother of the groom",
-      },
-    ],
-    // The printed card lists no other relatives.
-    members: [],
-  },
-
-  brideFamily: {
-    title: "Bride's Family",
-    subtitle: "The Chandrakar family of Ghuchapali (Bagbahara) awaits you with open hearts",
-    parents: [
-      {
-        name: "Dinesh Chandrakar",
-        role: "Father of the Bride",
-        image: PLACEHOLDER,
-        alt: "Portrait of Dinesh Chandrakar, father of the bride",
-      },
-      {
-        name: "Late Shri Ramdhan Chandrakar",
-        role: "Grandfather of the Bride",
-        image: PLACEHOLDER,
-        alt: "Portrait of Late Shri Ramdhan Chandrakar, grandfather of the bride",
-      },
-    ],
-    members: [],
-  },
 
   // The banner fills the whole screen width on every device. The photo is
   // portrait (3:4), so wide screens show a band of it: `focus` keeps both
@@ -249,51 +175,10 @@ export const weddingData: WeddingData = {
     },
   ],
 
-  gallery: [
-    {
-      src: COUPLE,
-      alt: "Vivek and Amisha seated together on a sofa",
-      caption: "Side by Side",
-      tall: true,
-      focus: "50% 45%",
-    },
-    {
-      src: photo("couple/web/groom.jpg"),
-      alt: "Vivek Chandrakar in a black shirt, smiling",
-      caption: "The Groom",
-      focus: "60% 30%",
-    },
-    {
-      src: photo("couple/web/bride.jpg"),
-      alt: "Amisha Chandrakar in a teal saree",
-      caption: "The Bride",
-      focus: "40% 30%",
-    },
-  ],
-
   venue: {
-    label: "Wedding",
-    icon: "🛕",
     name: VENUE_NAME,
     address: "Arang, Dist. Raipur, Chhattisgarh, India",
     city: "Bhansoj, Raipur, Chhattisgarh, India",
-    description: "Every ceremony, from the Haldi and Mayan to the Ashirwad Samaroh, is held here.",
-    photos: [{ src: PLACEHOLDER, alt: "Village Bhansoj", caption: "Village Bhansoj" }],
-    date: "23 – 25 January 2027",
-    time: "Panigrahan at Godhuli Bela, 24 January",
-    mapsUrl: VENUE_MAPS_URL,
-  },
-
-  receptionVenue: {
-    label: "Ashirwad Samaroh",
-    icon: "🪔",
-    name: VENUE_NAME,
-    address: "Arang, Dist. Raipur, Chhattisgarh, India",
-    city: "Bhansoj, Raipur, Chhattisgarh, India",
-    description: "Blessings for the newlyweds.",
-    photos: [{ src: PLACEHOLDER, alt: "Village Bhansoj", caption: "Village Bhansoj" }],
-    date: "25 January 2027",
-    time: "Monday",
     mapsUrl: VENUE_MAPS_URL,
   },
 

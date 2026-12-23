@@ -2,21 +2,13 @@ import weddingData from "@/data/wedding";
 import { siteUrl } from "@/lib/site";
 import { eventToCalendarInput } from "@/lib/calendar";
 
-import HeroSection from "@/components/wedding/HeroSection";
 import PhotoBanner from "@/components/wedding/PhotoBanner";
 import InvitationSection from "@/components/wedding/InvitationSection";
 import Countdown from "@/components/wedding/Countdown";
 import CoupleSection from "@/components/wedding/CoupleSection";
 import WeddingEvents from "@/components/wedding/WeddingEvents";
-import WeddingTimeline from "@/components/wedding/WeddingTimeline";
-import StorySection from "@/components/wedding/StorySection";
-import FamilySection from "@/components/wedding/FamilySection";
-import FamilyTree from "@/components/wedding/FamilyTree";
 import CoupleShowcase from "@/components/wedding/CoupleShowcase";
-import GallerySection from "@/components/wedding/GallerySection";
-import VenueSection from "@/components/wedding/VenueSection";
 import BlessingsSection from "@/components/wedding/BlessingsSection";
-import FinalInvitation from "@/components/wedding/FinalInvitation";
 import Footer from "@/components/wedding/Footer";
 import MusicPlayer from "@/components/wedding/MusicPlayer";
 import AutoScroll from "@/components/ui/AutoScroll";
@@ -33,13 +25,8 @@ export default function Home() {
     groom,
     bride,
     events,
-    story,
-    groomFamily,
-    brideFamily,
-    gallery,
     banner,
     venue,
-    receptionVenue,
     music,
     countdownTarget,
     dateRange,

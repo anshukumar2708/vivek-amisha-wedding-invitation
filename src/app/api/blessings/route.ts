@@ -10,7 +10,6 @@ function clean(value: unknown, keepNewlines: boolean): string {
     .normalize("NFC")
     // Keep \n (and tabs → spaces); strip every other control character.
     .replace(/\t/g, " ")
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
     .replace(/[  ]{2,}/g, " ");
   return (keepNewlines ? text.replace(/\n{3,}/g, "\n\n") : text.replace(/\n+/g, " ")).trim();

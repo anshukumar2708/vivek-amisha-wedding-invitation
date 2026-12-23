@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
-export interface CountdownState {
+interface CountdownState {
   days: number;
   hours: number;
   minutes: number;

@@ -3,23 +3,6 @@
  * Everything the site renders is described here and filled in from `src/data/wedding.ts`.
  */
 
-export interface Person {
-  name: string;
-  /** Relationship label, e.g. "Father of the Bride". */
-  role: string;
-  image: string;
-  alt: string;
-  /**
-   * CSS `object-position` for the crop, e.g. "50% 32%".
-   * Real photographs are mostly tall, and the layout crops them to circles,
-   * 16:10 cards and masonry cells — this keeps faces inside the crop.
-   * Omit for the default `50% 50%`.
-   */
-  focus?: string;
-  /** Optional one-line note shown on family cards. */
-  note?: string;
-}
-
 export interface Partner {
   name: string;
   shortName: string;
@@ -40,23 +23,22 @@ export interface Partner {
   alt: string;
   /**
    * CSS `object-position` for the crop, e.g. "50% 32%".
-   * Real photographs are mostly tall, and the layout crops them to circles,
-   * 16:10 cards and masonry cells — this keeps faces inside the crop.
-   * Omit for the default `50% 50%`.
+   * Real photographs are mostly tall, and the layout crops them to circles
+   * and cards — this keeps faces inside the crop. Omit for `50% 50%`.
    */
   focus?: string;
-  /** 3–5 extra portraits used by the couple showcase. */
+  /** Portraits for the couple showcase: the first is the large frame. */
   gallery: GalleryImage[];
 }
 
-export type EventTheme = "mehendi" | "haldi" | "sangeet" | "barat" | "reception";
+export type EventTheme = "haldi" | "barat" | "reception";
 
 export interface WeddingEvent {
   id: string;
   name: string;
   /** Human readable date, e.g. "23 November 2026". */
   date: string;
-  /** ISO start used for calendar links and the countdown. */
+  /** ISO start used for calendar links. */
   start: string;
   /** ISO end used for calendar links. */
   end: string;
@@ -65,100 +47,39 @@ export interface WeddingEvent {
   address: string;
   /**
    * What "Get Directions" searches Google Maps for. Omit to use
-   * `venue, address`; set it when the venue name is not a findable place
-   * (e.g. "At Home").
+   * `venue, address`; set it when the venue name is not a findable place.
    */
   mapQuery?: string;
   description: string;
+  /** Picks the card's colour scheme. */
   theme: EventTheme;
   icon: string;
   image: string;
   alt: string;
-  /**
-   * CSS `object-position` for the crop, e.g. "50% 32%".
-   * Real photographs are mostly tall, and the layout crops them to circles,
-   * 16:10 cards and masonry cells — this keeps faces inside the crop.
-   * Omit for the default `50% 50%`.
-   */
-  focus?: string;
-  /** Whether this event gets an "Add to calendar" card. */
-  calendar: boolean;
 }
 
 export interface GalleryImage {
   src: string;
   alt: string;
   caption: string;
-  /**
-   * CSS `object-position` for the crop, e.g. "50% 32%".
-   * Real photographs are mostly tall, and the layout crops them to circles,
-   * 16:10 cards and masonry cells — this keeps faces inside the crop.
-   * Omit for the default `50% 50%`.
-   */
-  focus?: string;
-  /** Tall images span two rows in the masonry grid. */
-  tall?: boolean;
-}
-
-export interface StoryMoment {
-  id: string;
-  title: string;
-  date: string;
-  description: string;
-  icon: string;
-  /** Optional photograph for the moment. Supply `alt` whenever this is set. */
-  image?: string;
-  alt?: string;
-  /**
-   * CSS `object-position` for the crop, e.g. "50% 32%".
-   * Real photographs are mostly tall, and the layout crops them to circles,
-   * 16:10 cards and masonry cells — this keeps faces inside the crop.
-   * Omit for the default `50% 50%`.
-   */
+  /** CSS `object-position` for the crop, e.g. "50% 32%". Omit for the centre. */
   focus?: string;
 }
 
-export interface VenuePhoto {
-  src: string;
-  alt: string;
-  /** Short label shown in the full-screen viewer, e.g. "Mandap stage". */
-  caption: string;
-  /** CSS `object-position` for the cropped frames. Omit for the centre. */
-  focus?: string;
-}
-
+/** Where the wedding is held: used by the invitation card, metadata and search data. */
 export interface Venue {
-  /** Which celebration is held here, e.g. "Wedding" or "Reception". */
-  label: string;
-  icon: string;
   name: string;
   address: string;
   city: string;
-  description: string;
-  /** Photographs of the venue itself, shown in the card's gallery. First is the cover. */
-  photos: VenuePhoto[];
-  date: string;
-  time: string;
-  /** Replace with a real Google Maps link when the venue is confirmed. */
   mapsUrl: string;
 }
 
 export interface BannerSlide {
   /** The photo. It always fills the banner's full width, cropped to fit. */
   src: string;
-  /** Optional landscape copy, shown instead on landscape screens (laptops, desktops). */
-  srcWide?: string;
   alt: string;
   /** CSS `object-position` for the crop, keeping faces in view. Omit for the centre. */
   focus?: string;
-}
-
-export interface FamilyGroup {
-  /** e.g. "Groom's Family" */
-  title: string;
-  subtitle: string;
-  parents: [Person, Person];
-  members: Person[];
 }
 
 export interface NavItem {
@@ -171,19 +92,14 @@ export interface WeddingData {
   bride: Partner;
   hashtag: string;
   invitationMessage: string;
-  finalInvitationMessage: string;
   dateRange: string;
-  /** ISO timestamp the countdown targets (the Barat). */
+  /** ISO timestamp the countdown targets (the Panigrahan). */
   countdownTarget: string;
   events: WeddingEvent[];
-  story: StoryMoment[];
-  groomFamily: FamilyGroup;
-  brideFamily: FamilyGroup;
-  gallery: GalleryImage[];
   /** Full-screen banner photographs, crossfaded in order. First is shown on load. */
   banner: BannerSlide[];
   venue: Venue;
-  receptionVenue: Venue;
+  /** Links in the footer. */
   nav: NavItem[];
   music: { src: string; title: string };
   contact: { label: string; value: string; href: string }[];

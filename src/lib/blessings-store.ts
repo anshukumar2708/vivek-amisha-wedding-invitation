@@ -14,7 +14,7 @@ import path from "node:path";
  * have a read-only filesystem, so blessings cannot be saved there.
  */
 
-export interface Blessing {
+interface Blessing {
   id: string;
   name: string;
   message: string;

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getImageProps } from "next/image";
-import Link from "next/link";
 
 import Reveal from "@/components/ui/Reveal";
 import ScrollLink from "@/components/ui/ScrollLink";
@@ -10,12 +9,6 @@ import { TypedText, useTypewriter } from "@/components/ui/Typewriter";
 import { INVITATION_OPEN_EVENT } from "@/components/wedding/WelcomeGate";
 import { sidePoppers } from "@/lib/confetti";
 import type { BannerSlide } from "@/types/wedding";
-
-/**
- * Fired on `window` once, when the guest has seen every photograph since the
- * invitation opened and the last one's hold ends — the cue for auto-scroll.
- */
-export const BANNER_COMPLETE_EVENT = "banner:complete";
 
 /** How long each photograph holds before the next one opens over it. */
 const SLIDE_MS = 6000;
@@ -28,9 +21,6 @@ const CAMERA_MOVES = 4;
 /** Wait after the doors start parting, so the title types onto a clear view. */
 const TYPE_AFTER_OPEN_MS = 700;
 
-/** Shows the landscape copy of each photo on landscape screens. */
-const WIDE_MEDIA = "(orientation: landscape)";
-
 /**
  * The photo's frame: the whole banner, edge to edge, on every screen. The
  * photo covers it and is cropped to fit; each slide's `focus` keeps the faces
@@ -38,25 +28,20 @@ const WIDE_MEDIA = "(orientation: landscape)";
  */
 const PHOTO_FRAME = "absolute inset-0 overflow-hidden";
 
-/**
- * Both copies of a slide's photo as one `<picture>`: the browser downloads
- * only the one that fits the screen's orientation.
- */
+/** The slide's photo as responsive `<img>` props. */
 function pictureProps(slide: BannerSlide, first: boolean) {
-  const common = {
+  return getImageProps({
     alt: "",
+    src: slide.src,
+    width: 1200,
+    height: 1600,
     sizes: "100vw",
     quality: 90,
     // Every slide is fetched up front, so a reveal never opens onto a blank
     // frame; the first is also the page's largest paint, so it goes first.
-    loading: "eager" as const,
-    fetchPriority: first ? ("high" as const) : undefined,
-  };
-  const wide = slide.srcWide
-    ? getImageProps({ ...common, src: slide.srcWide, width: 1800, height: 1200 }).props.srcSet
-    : undefined;
-  const { props: img } = getImageProps({ ...common, src: slide.src, width: 1200, height: 1600 });
-  return { wide, img };
+    loading: "eager",
+    fetchPriority: first ? "high" : undefined,
+  }).props;
 }
 
 /**
@@ -74,19 +59,17 @@ function SlidePhoto({
   first: boolean;
   animation?: string;
 }) {
-  const { wide, img } = pictureProps(slide, first);
+  const img = pictureProps(slide, first);
 
   return (
     <div className={PHOTO_FRAME}>
-      <picture>
-        {wide ? <source media={WIDE_MEDIA} srcSet={wide} /> : null}
-        <img
-          {...img}
-          alt={alt}
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ ...img.style, objectPosition: slide.focus, animation }}
-        />
-      </picture>
+      {/* eslint-disable-next-line @next/next/no-img-element -- props come from getImageProps */}
+      <img
+        {...img}
+        alt={alt}
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ ...img.style, objectPosition: slide.focus, animation }}
+      />
       {/* The title sits on the bottom of the photo, over this shading. */}
       <div
         aria-hidden="true"
@@ -126,10 +109,6 @@ export default function PhotoBanner({
   );
   const touchStartX = useRef<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  /** Slides shown since the invitation opened; null while the cover is up. */
-  const seenRef = useRef<Set<number> | null>(null);
-  const completedRef = useRef(false);
-  const activeRef = useRef(active);
 
   // The title types itself in — names, then the tagline — once the doors open.
   const [typing, setTyping] = useState(false);
@@ -139,12 +118,9 @@ export default function PhotoBanner({
     { letterMs: 180, linePauseMs: 400, keepCaret: false },
   );
 
-  // The slideshow already runs behind the welcome cover, so count only what
-  // the guest actually sees: from the moment the doors open.
   useEffect(() => {
     let timer: number | undefined;
     const onOpen = () => {
-      seenRef.current = new Set([activeRef.current]);
       timer = window.setTimeout(() => setTyping(true), TYPE_AFTER_OPEN_MS);
     };
     window.addEventListener(INVITATION_OPEN_EVENT, onOpen);
@@ -153,11 +129,6 @@ export default function PhotoBanner({
       window.clearTimeout(timer);
     };
   }, []);
-
-  useEffect(() => {
-    activeRef.current = active;
-    seenRef.current?.add(active);
-  }, [active]);
 
   // A party popper with every new photo. The first photo's burst comes from
   // the page-wide opening celebration, so only later changes fire here — and
@@ -181,11 +152,6 @@ export default function PhotoBanner({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Re-armed on every change, so picking a slide by hand restarts its full hold.
     const timer = window.setTimeout(() => {
-      // Every photo has now had its full hold in front of the guest.
-      if (!completedRef.current && seenRef.current?.size === slides.length) {
-        completedRef.current = true;
-        window.dispatchEvent(new Event(BANNER_COMPLETE_EVENT));
-      }
       setShown({ active: (active + 1) % slides.length, previous: active });
     }, SLIDE_MS);
     return () => window.clearTimeout(timer);
