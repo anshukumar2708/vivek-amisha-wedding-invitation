@@ -1,18 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
+
+import { MongoClient, type Collection } from "mongodb";
 
 /**
- * Storage for the Blessings Wall: a JSON file on the server's disk. Server-only.
+ * Storage for the Blessings Wall: one MongoDB collection. Server-only.
  *
- * Every blessing is kept in `data/blessings.json` (override the location with
- * `BLESSINGS_FILE`). The file is created on the first blessing if it is
- * missing, and can be opened, edited or cleared by hand - it is plain JSON.
+ * Needs `MONGODB_URI` (see `.env.example`), in `.env.local` on this machine
+ * and in the hosting provider's environment variables for the live site.
  *
- * This needs a server with a writable, lasting disk: `next dev`, or
- * `next start` on your own machine or a VPS. Serverless hosts such as Vercel
- * have a read-only filesystem, so blessings cannot be saved there.
+ * The cluster is shared with other projects: `wedding.blessings` belongs to a
+ * different invitation. The names below are fixed here rather than read from
+ * the environment, so this app only ever touches its own collection.
  */
+const DATABASE = "wedding";
+const COLLECTION = "blessings_pravin_vivek";
 
 interface Blessing {
   id: string;
@@ -22,61 +23,48 @@ interface Blessing {
   createdAt: string;
 }
 
-interface StoredBlessing extends Blessing {
+interface StoredBlessing {
+  _id: string;
+  name: string;
+  message: string;
+  createdAt: Date;
   /** Hashed visitor key, used only for rate limiting. Never sent to clients. */
   clientKey: string;
 }
 
-// The ignore comments stop the bundler from tracing (copying) the whole
-// project into the server build because of this runtime path.
-const FILE = path.resolve(
-  /*turbopackIgnore: true*/ process.env.BLESSINGS_FILE ||
-    path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "blessings.json"),
-);
+/**
+ * One client, and so one connection pool, per server. Parked on `globalThis`
+ * so hot reloads in development do not open a new pool each time. The driver
+ * connects on first use and reconnects by itself.
+ */
+const globalForStore = globalThis as typeof globalThis & { _blessingsClient?: MongoClient };
 
-/** Oldest first, as stored. A missing file means no blessings yet. */
-async function readAll(): Promise<StoredBlessing[]> {
-  try {
-    const parsed: unknown = JSON.parse(await readFile(FILE, "utf8"));
-    return Array.isArray(parsed) ? (parsed as StoredBlessing[]) : [];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
+function blessings(): Collection<StoredBlessing> {
+  if (!globalForStore._blessingsClient) {
+    const uri = process.env.MONGODB_URI?.trim();
+    if (!uri) throw new Error("MONGODB_URI is not set");
+    globalForStore._blessingsClient = new MongoClient(uri, {
+      maxPoolSize: 5,
+      // Fail within a guest's patience rather than the default 30 seconds.
+      serverSelectionTimeoutMS: 8000,
+    });
   }
-}
-
-/**
- * Writes go to a temporary file that then replaces the real one, so a crash
- * mid-write can never leave half a file behind.
- */
-async function writeAll(blessings: StoredBlessing[]): Promise<void> {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  const temp = `${FILE}.${process.pid}.tmp`;
-  await writeFile(temp, `${JSON.stringify(blessings, null, 2)}\n`, "utf8");
-  await rename(temp, FILE);
-}
-
-/**
- * Writes run one at a time, so two guests posting together cannot overwrite
- * each other's blessing. Parked on `globalThis` so hot reloads in development
- * keep sharing one queue.
- */
-const globalForStore = globalThis as typeof globalThis & { _blessingsQueue?: Promise<unknown> };
-
-function serialized<T>(task: () => Promise<T>): Promise<T> {
-  const run = (globalForStore._blessingsQueue ?? Promise.resolve()).then(task, task);
-  // Keep the queue alive after a failure; the caller still sees the error.
-  globalForStore._blessingsQueue = run.catch(() => undefined);
-  return run;
+  return globalForStore._blessingsClient.db(DATABASE).collection<StoredBlessing>(COLLECTION);
 }
 
 /** Newest first. */
 export async function listBlessings(limit = 200): Promise<Blessing[]> {
-  const all = await readAll();
-  return all
-    .slice(-limit)
-    .reverse()
-    .map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt }));
+  const stored = await blessings()
+    .find({}, { projection: { clientKey: 0 } })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+  return stored.map(({ _id, name, message, createdAt }) => ({
+    id: _id,
+    name,
+    message,
+    createdAt: createdAt.toISOString(),
+  }));
 }
 
 export async function addBlessing(
@@ -84,20 +72,15 @@ export async function addBlessing(
   message: string,
   clientKey: string,
 ): Promise<Blessing> {
-  const blessing: Blessing = { id: randomUUID(), name, message, createdAt: new Date().toISOString() };
-  await serialized(async () => {
-    const all = await readAll();
-    all.push({ ...blessing, clientKey });
-    await writeAll(all);
-  });
-  return blessing;
+  const id = randomUUID();
+  const createdAt = new Date();
+  await blessings().insertOne({ _id: id, name, message, createdAt, clientKey });
+  return { id, name, message, createdAt: createdAt.toISOString() };
 }
 
 /** Allows `limit` blessings per `windowSeconds` from one visitor key. */
 export async function allowPost(clientKey: string, limit = 5, windowSeconds = 600): Promise<boolean> {
-  const since = Date.now() - windowSeconds * 1000;
-  const recent = (await readAll()).filter(
-    (entry) => entry.clientKey === clientKey && Date.parse(entry.createdAt) >= since,
-  ).length;
+  const since = new Date(Date.now() - windowSeconds * 1000);
+  const recent = await blessings().countDocuments({ clientKey, createdAt: { $gte: since } });
   return recent < limit;
 }

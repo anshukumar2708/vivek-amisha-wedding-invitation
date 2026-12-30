@@ -47,7 +47,7 @@ In order, as composed in [`src/app/page.tsx`](src/app/page.tsx):
 5. **The Bride & Groom** (`CoupleSection`)
 6. **Ceremonies** (`WeddingEvents`), with Add to Calendar and directions
 7. **Photo showcase** (`CoupleShowcase`)
-8. **Blessings wall** (`BlessingsSection`): guests' wishes, stored in `data/blessings.json`
+8. **Blessings wall** (`BlessingsSection`): guests' wishes, stored in MongoDB (`wedding.blessings_pravin_vivek`); needs `MONGODB_URI`, see `.env.example`
 9. **Footer** (`Footer`)
 
 ## Photographs

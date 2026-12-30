@@ -29,8 +29,8 @@ export async function GET() {
     const blessings = await listBlessings();
     return Response.json({ blessings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Shows in the server logs with the real cause, e.g. a file that cannot
-    // be read or written (see src/lib/blessings-store.ts).
+    // Shows in the server logs with the real cause, e.g. a database that cannot
+    // be reached (see src/lib/blessings-store.ts).
     console.error("[blessings] list failed", error);
     return Response.json({ error: "Could not load blessings right now." }, { status: 503 });
   }
