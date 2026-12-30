@@ -6,6 +6,8 @@
 export interface Partner {
   name: string;
   shortName: string;
+  /** Pet name printed in brackets on the card, e.g. "Bhola". Omit if none. */
+  nickname?: string;
   /** "Groom" | "Bride" — used for headings and aria labels. */
   title: string;
   father: string;
@@ -31,11 +33,25 @@ export interface Partner {
   gallery: GalleryImage[];
 }
 
+/** One bride and groom. The invitation carries one entry per brother. */
+export interface Couple {
+  id: string;
+  /** Which wedding this is, e.g. "Elder Brother's Wedding". */
+  label: string;
+  groom: Partner;
+  bride: Partner;
+  hashtag: string;
+  /** The couple together: their banner slide. */
+  photo: { src: string; alt: string; focus?: string };
+}
+
 export type EventTheme = "haldi" | "barat" | "reception";
 
 export interface WeddingEvent {
   id: string;
   name: string;
+  /** `Couple.id` when the ceremony is one couple's own. Omit when it is shared. */
+  couple?: string;
   /** Human readable date, e.g. "23 November 2026". */
   date: string;
   /** ISO start used for calendar links. */
@@ -56,6 +72,8 @@ export interface WeddingEvent {
   icon: string;
   image: string;
   alt: string;
+  /** CSS `object-position` for the crop. Omit for the centre. */
+  focus?: string;
 }
 
 export interface GalleryImage {
@@ -78,6 +96,9 @@ export interface BannerSlide {
   /** The photo. It always fills the banner's full width, cropped to fit. */
   src: string;
   alt: string;
+  /** The couple in the photo, whose names are the slide's title. */
+  groomName: string;
+  brideName: string;
   /** CSS `object-position` for the crop, keeping faces in view. Omit for the centre. */
   focus?: string;
 }
@@ -88,16 +109,13 @@ export interface NavItem {
 }
 
 export interface WeddingData {
-  groom: Partner;
-  bride: Partner;
-  hashtag: string;
+  /** In the order they are shown: the elder brother first. */
+  couples: Couple[];
   invitationMessage: string;
   dateRange: string;
   /** ISO timestamp the countdown targets (the Panigrahan). */
   countdownTarget: string;
   events: WeddingEvent[];
-  /** Full-screen banner photographs, crossfaded in order. First is shown on load. */
-  banner: BannerSlide[];
   venue: Venue;
   /** Links in the footer. */
   nav: NavItem[];

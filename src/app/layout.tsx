@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Marcellus, Great_Vibes, Mukta } from "next/font/google";
 import weddingData from "@/data/wedding";
+import { allCouples } from "@/lib/couples";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -32,12 +33,14 @@ const mukta = Mukta({
   display: "swap",
 });
 
-const { groom, bride, dateRange, venue, hashtag } = weddingData;
+const { couples, dateRange, venue } = weddingData;
+const coupleNames = allCouples(couples);
+const familyName = `${couples[0].groom.name.split(" ").at(-1)} Family`;
 
 // No description is set anywhere (meta, Open Graph or Twitter): chat apps like
-// WhatsApp fall back from og:description to the meta one, and the couple want
+// WhatsApp fall back from og:description to the meta one, and the couples want
 // shared links to preview with the title and photo only.
-const title = `Wedding Invitation of ${groom.shortName} & ${bride.shortName}❤️`;
+const title = `Wedding Invitation of ${coupleNames}❤️`;
 // Link previews (WhatsApp, Facebook, X) use the same title.
 const shareTitle = title;
 
@@ -49,20 +52,20 @@ const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.tri
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
 
 /**
- * The share card: the homepage banner photo with the couple's names, date and
- * place over a maroon fade, so a pasted link previews as the invitation itself.
+ * The share card: both couples' banner photos side by side with their names,
+ * the date and place over a maroon fade, so a pasted link previews as the invitation itself.
  * `public/og-image.jpg` is 1200x630, saved as a baseline (not progressive) JPEG
  * under 300 KB - the format every chat app previews reliably. When it changes,
  * bump `?v=` here and in page.tsx - WhatsApp,
  * Facebook and others cache previews by image URL.
  */
-const SHARE_IMAGE_PATH = "/og-image.jpg?v=5";
+const SHARE_IMAGE_PATH = "/og-image.jpg?v=6";
 
 const shareImage = {
   url: SHARE_IMAGE_PATH,
   width: 1200,
   height: 630,
-  alt: `${groom.name} and ${bride.name} — wedding invitation for ${dateRange}`,
+  alt: `${coupleNames} — wedding invitation for ${dateRange}`,
   type: "image/jpeg",
 };
 
@@ -70,23 +73,25 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: title,
-    template: `%s · ${groom.shortName} & ${bride.shortName}`,
+    template: `%s · ${coupleNames}`,
   },
-  applicationName: `${groom.shortName} & ${bride.shortName} Wedding`,
-  authors: [{ name: groom.name }, { name: bride.name }],
-  creator: groom.name,
-  publisher: `${groom.name} & ${bride.name}`,
+  applicationName: `${coupleNames} Wedding`,
+  authors: couples.flatMap(({ groom, bride }) => [{ name: groom.name }, { name: bride.name }]),
+  creator: familyName,
+  publisher: familyName,
   category: "Wedding",
   keywords: [
-    groom.name,
-    bride.name,
-    `${groom.name} weds ${bride.name}`,
-    `${groom.name} ${bride.name} wedding`,
-    `${groom.name} ${bride.name} marriage`,
-    `${groom.shortName} and ${bride.shortName}`,
-    `${groom.shortName} ${bride.shortName} wedding`,
-    `${groom.shortName} weds ${bride.shortName}`,
-    hashtag.replace("#", ""),
+    ...couples.flatMap(({ groom, bride, hashtag }) => [
+      groom.name,
+      bride.name,
+      `${groom.name} weds ${bride.name}`,
+      `${groom.name} ${bride.name} wedding`,
+      `${groom.name} ${bride.name} marriage`,
+      `${groom.shortName} and ${bride.shortName}`,
+      `${groom.shortName} ${bride.shortName} wedding`,
+      `${groom.shortName} weds ${bride.shortName}`,
+      hashtag.replace("#", ""),
+    ]),
     "wedding invitation",
     "marriage invitation",
     "wedding card",
@@ -104,6 +109,8 @@ export const metadata: Metadata = {
     "mayan",
     "panigrahan",
     "ashirwad samaroh",
+    "प्रवीण चन्द्राकर",
+    "त्रिवेणी चन्द्राकर",
     "विवेक चन्द्राकर",
     "अमिषा चन्द्राकर",
     "मंगल परिणय",
@@ -131,7 +138,7 @@ export const metadata: Metadata = {
     type: "website",
     // No og:url on purpose: it would tie every share (even `/?v=2`) to the
     // root URL, and Meta/WhatsApp would keep serving the old cached preview.
-    siteName: `${groom.shortName} & ${bride.shortName} — Wedding Invitation`,
+    siteName: `${coupleNames} — Wedding Invitation`,
     title: shareTitle,
     locale: "en_IN",
     images: [shareImage],
@@ -155,7 +162,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: true, address: true, email: true },
   appleWebApp: {
     capable: true,
-    title: `${groom.shortName} & ${bride.shortName}`,
+    title: familyName + " Weddings",
     statusBarStyle: "black-translucent",
   },
 };

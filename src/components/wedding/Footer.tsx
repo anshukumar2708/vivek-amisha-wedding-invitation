@@ -6,6 +6,7 @@ import Reveal from "@/components/ui/Reveal";
 import PhoneIcon from "@/components/ui/PhoneIcon";
 import ScrollLink from "@/components/ui/ScrollLink";
 import DeveloperCredit from "@/components/wedding/DeveloperCredit";
+import { allCouples, coupleName } from "@/lib/couples";
 import ScriptName from "@/components/ui/ScriptName";
 
 interface FooterProps {
@@ -13,7 +14,7 @@ interface FooterProps {
 }
 
 export default function Footer({ data }: FooterProps) {
-  const { groom, bride, dateRange, contact, nav, hashtag } = data;
+  const { couples, dateRange, contact, nav } = data;
   const year = new Date(data.countdownTarget).getFullYear();
 
   return (
@@ -28,7 +29,11 @@ export default function Footer({ data }: FooterProps) {
         </p>
 
         <p className="gold-text mt-4 font-script text-4xl leading-tight sm:text-5xl">
-          <ScriptName text={`${groom.shortName} & ${bride.shortName}`} />
+          {couples.map((couple) => (
+            <span key={couple.id} className="block">
+              <ScriptName text={coupleName(couple)} />
+            </span>
+          ))}
         </p>
 
         <p className="mt-3 font-serif-alt text-xs tracking-[0.28em] text-cream-200/80 uppercase sm:text-sm">
@@ -113,11 +118,15 @@ export default function Footer({ data }: FooterProps) {
         </div>
 
         <p className="mt-7 font-serif-alt text-[0.6rem] tracking-[0.3em] text-marigold-300 uppercase">
-          {hashtag}
+          {couples.map((couple) => (
+            <span key={couple.id} className="mx-2 inline-block">
+              {couple.hashtag}
+            </span>
+          ))}
         </p>
 
         <p className="mt-4 text-[0.7rem] text-cream-200/45">
-          © {year} {groom.name} &amp; {bride.name}. Made with love for our families and friends.
+          © {year} {allCouples(couples)}. Made with love for our families and friends.
         </p>
 
         {/* Developer credit — types itself in as it scrolls into view. */}

@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     return Response.json({ error: `Name can be at most ${NAME_MAX} characters.` }, { status: 400 });
   }
   if (Array.from(message).length < 2) {
-    return Response.json({ error: "Please write a blessing for the couple." }, { status: 400 });
+    return Response.json({ error: "Please write a blessing for the couples." }, { status: 400 });
   }
   if (Array.from(message).length > MESSAGE_MAX) {
     return Response.json(

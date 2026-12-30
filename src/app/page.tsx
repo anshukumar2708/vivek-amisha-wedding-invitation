@@ -1,6 +1,7 @@
 import weddingData from "@/data/wedding";
 import { siteUrl } from "@/lib/site";
 import { eventToCalendarInput } from "@/lib/calendar";
+import { allCouples, coupleName, eventCouples, wedsName } from "@/lib/couples";
 
 import PhotoBanner from "@/components/wedding/PhotoBanner";
 import InvitationSection from "@/components/wedding/InvitationSection";
@@ -22,17 +23,19 @@ import WelcomeGate from "@/components/wedding/WelcomeGate";
  */
 export default function Home() {
   const {
-    groom,
-    bride,
+    couples,
     events,
-    banner,
     venue,
     music,
     countdownTarget,
     dateRange,
   } = weddingData;
 
-  const coupleShortName = `${groom.shortName} & ${bride.shortName}`;
+  const coupleNames = allCouples(couples);
+  const names = couples.map(({ groom, bride }) => ({
+    groomName: groom.shortName,
+    brideName: bride.shortName,
+  }));
 
   // Structured data, so search engines can show the wedding as a real event
   // (date, venue, address) rather than just a page title.
@@ -45,8 +48,6 @@ export default function Home() {
     return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString().slice(0, 10);
   };
 
-  const groomId = `${siteUrl}/#groom`;
-  const brideId = `${siteUrl}/#bride`;
   const eventId = `${siteUrl}/#wedding`;
   const person = (id: string, name: string, spouseId: string) => ({
     "@type": "Person",
@@ -56,16 +57,23 @@ export default function Home() {
     homeLocation: { "@type": "Place", name: venue.city },
   });
 
+  const people = couples.flatMap(({ id, groom, bride }) => {
+    const groomId = `${siteUrl}/#${id}-groom`;
+    const brideId = `${siteUrl}/#${id}-bride`;
+    return [person(groomId, groom.name, brideId), person(brideId, bride.name, groomId)];
+  });
+  const peopleRefs = people.map((entry) => ({ "@id": entry["@id"] }));
+
   const eventSchema = {
     "@type": "Event",
     "@id": eventId,
     url: siteUrl,
-    name: `${groom.name} & ${bride.name} — Wedding`,
-    description: `The wedding of ${groom.name} and ${bride.name}, ${dateRange}, at ${venue.name}.`,
+    name: `${coupleNames} — Wedding`,
+    description: `The weddings of ${coupleNames}, ${dateRange}, at ${venue.name}.`,
     startDate: countdownTarget,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: [`${siteUrl}/og-image.jpg?v=5`],
+    image: [`${siteUrl}/og-image.jpg?v=6`],
     location: {
       "@type": "Place",
       name: venue.name,
@@ -77,13 +85,13 @@ export default function Home() {
       },
       ...(venue.mapsUrl ? { hasMap: venue.mapsUrl } : {}),
     },
-    organizer: [{ "@id": groomId }, { "@id": brideId }],
-    performer: [{ "@id": groomId }, { "@id": brideId }],
+    organizer: peopleRefs,
+    performer: peopleRefs,
     isAccessibleForFree: true,
     inLanguage: "en-IN",
     subEvent: events.map((event) => ({
       "@type": "Event",
-      name: event.name,
+      name: `${allCouples(eventCouples(event, couples))} · ${event.name}`,
       ...(isoDate(event.date) ? { startDate: isoDate(event.date) } : {}),
       description: event.description,
       location: {
@@ -94,7 +102,7 @@ export default function Home() {
     })),
   };
 
-  // One linked graph: the site, this page, the couple and their wedding, so a
+  // One linked graph: the site, this page, the couples and their wedding, so a
   // search for either name can be tied to this invitation.
   const structuredData = {
     "@context": "https://schema.org",
@@ -103,11 +111,13 @@ export default function Home() {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
-        name: `${groom.name} & ${bride.name} — Wedding Invitation`,
+        name: `${coupleNames} — Wedding Invitation`,
         alternateName: [
-          `${coupleShortName} Wedding`,
-          `${groom.name} weds ${bride.name}`,
-          weddingData.hashtag,
+          ...couples.flatMap((couple) => [
+            `${coupleName(couple)} Wedding`,
+            `${couple.groom.name} weds ${couple.bride.name}`,
+            couple.hashtag,
+          ]),
         ],
         inLanguage: "en-IN",
       },
@@ -115,16 +125,15 @@ export default function Home() {
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
         url: siteUrl,
-        name: `Wedding Invitation of ${groom.shortName} & ${bride.shortName}❤️`,
-        description: `Wedding invitation of ${groom.name} and ${bride.name}, ${dateRange}, ${venue.name}, ${venue.city}.`,
+        name: `Wedding Invitation of ${coupleNames}❤️`,
+        description: `Wedding invitation of ${coupleNames}, ${dateRange}, ${venue.name}, ${venue.city}.`,
         isPartOf: { "@id": `${siteUrl}/#website` },
-        about: [{ "@id": eventId }, { "@id": groomId }, { "@id": brideId }],
+        about: [{ "@id": eventId }, ...peopleRefs],
         mainEntity: { "@id": eventId },
-        primaryImageOfPage: `${siteUrl}/og-image.jpg?v=5`,
+        primaryImageOfPage: `${siteUrl}/og-image.jpg?v=6`,
         inLanguage: "en-IN",
       },
-      person(groomId, groom.name, brideId),
-      person(brideId, bride.name, groomId),
+      ...people,
       eventSchema,
     ],
   };
@@ -140,9 +149,8 @@ export default function Home() {
       <main id="main">
 
         <PhotoBanner
-          slides={banner}
-          groomName={groom.shortName}
-          brideName={bride.shortName}
+          slides={couples.map((couple, i) => ({ ...couple.photo, ...names[i] }))}
+          heading={`${coupleNames} — Wedding Invitation`}
         />
 
 
@@ -150,28 +158,30 @@ export default function Home() {
         <Countdown
           target={countdownTarget}
           targetLabel={dateRange}
-          coupleName={coupleShortName}
+          coupleName={coupleNames}
           calendarEvents={events.map((event) =>
-            eventToCalendarInput(event, groom.shortName, bride.shortName, siteUrl),
+            eventToCalendarInput(event, allCouples(eventCouples(event, couples), wedsName), siteUrl),
           )}
-          calendarLabels={events.map((event) => event.name)}
-          calendarFile={`${groom.shortName}-weds-${bride.shortName}`.toLowerCase()}
+          calendarLabels={events.map((event) =>
+            event.couple ? `${event.name} (${allCouples(eventCouples(event, couples))})` : event.name,
+          )}
+          calendarFile="chandrakar-weddings"
         />
 
         {/* 3 — Invitation message */}
         <InvitationSection data={weddingData} />
 
         {/* 5 — Bride & groom introduction */}
-        <CoupleSection groom={groom} bride={bride} />
+        <CoupleSection couples={couples} />
 
         {/* 6 — Wedding events */}
-        <WeddingEvents events={events} groomName={groom.shortName} brideName={bride.shortName} />
+        <WeddingEvents events={events} couples={couples} />
 
         {/* 13 — Couple photo showcase */}
-        <CoupleShowcase groom={groom} bride={bride} />
+        <CoupleShowcase couples={couples} />
 
         {/* Blessings wall — guests' wishes, stored on the server */}
-        <BlessingsSection coupleName={coupleShortName} />
+        <BlessingsSection coupleName={coupleNames} />
 
       </main>
 
@@ -186,7 +196,7 @@ export default function Home() {
       {/* Party poppers on opening, and as each section first scrolls into view. */}
       <ScrollConfetti />
       {/* Welcome cover: its "Open Invitation" tap is what lets the music play. */}
-      <WelcomeGate groomName={groom.shortName} brideName={bride.shortName} dateLabel={dateRange} />
+      <WelcomeGate couples={names} dateLabel={dateRange} />
     </>
   );
 }

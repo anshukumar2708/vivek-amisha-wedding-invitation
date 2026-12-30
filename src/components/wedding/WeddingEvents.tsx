@@ -1,20 +1,20 @@
 import AddToCalendarButton from "@/components/ui/AddToCalendarButton";
 import DirectionsButton from "@/components/ui/DirectionsButton";
 import { eventToCalendarInput } from "@/lib/calendar";
+import { allCouples, coupleName, eventCouples, wedsName } from "@/lib/couples";
 import { siteUrl } from "@/lib/site";
 import WeddingImage from "@/components/ui/WeddingImage";
-import type { EventTheme, WeddingEvent } from "@/types/wedding";
+import type { Couple, EventTheme, WeddingEvent } from "@/types/wedding";
 import FlowerCorner from "@/components/decorations/FlowerCorner";
 import HangingFlowers from "@/components/decorations/HangingFlowers";
 import Mandala from "@/components/decorations/Mandala";
 import Reveal from "@/components/ui/Reveal";
+import ScriptName from "@/components/ui/ScriptName";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 interface WeddingEventsProps {
   events: WeddingEvent[];
-  /** Used to title calendar entries "<groom> weds <bride> · <ceremony>". */
-  groomName: string;
-  brideName: string;
+  couples: Couple[];
 }
 
 interface ThemeStyle {
@@ -62,13 +62,12 @@ const THEMES: Record<EventTheme, ThemeStyle> = {
 function EventCard({
   event,
   index,
-  groomName,
-  brideName,
+  couples,
 }: {
   event: WeddingEvent;
   index: number;
-  groomName: string;
-  brideName: string;
+  /** The couples this ceremony belongs to. */
+  couples: Couple[];
 }) {
   const theme = THEMES[event.theme];
   const dark = event.theme === "reception" || event.theme === "barat";
@@ -96,7 +95,8 @@ function EventCard({
             fill
             loading="lazy"
             quality={90}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 768px) 100vw, 50vw"
+            style={{ objectPosition: event.focus }}
             className="object-cover transition-transform duration-[1400ms] group-hover:scale-105"
           />
           <span
@@ -117,6 +117,9 @@ function EventCard({
         </div>
 
         <div className="flex flex-1 flex-col px-6 pt-4 pb-6 sm:px-7 sm:pt-5 sm:pb-7">
+          <p className={`mb-1 font-script text-2xl sm:text-3xl ${theme.accent}`}>
+            <ScriptName text={allCouples(couples, coupleName)} />
+          </p>
           <h3
             id={`event-${event.id}-title`}
             className={`font-display text-2xl font-semibold sm:text-3xl ${dark ? "text-cream-100" : ""
@@ -169,7 +172,7 @@ function EventCard({
           <div className="mt-auto grid grid-cols-2 gap-2.5 pt-6">
             <DirectionsButton
               destination={event.mapQuery ?? `${event.venue}, ${event.address}`}
-              srLabel={`to the ${event.name} venue`}
+              srLabel={`to the ${event.name} venue for ${allCouples(couples)}`}
               className={`btn-royal w-full !gap-1.5 !px-3 !text-[0.72rem] !tracking-[0.06em] whitespace-nowrap ${dark ? "!bg-none !bg-marigold-500 !text-maroon-900" : ""
                 }`}
             >
@@ -179,8 +182,8 @@ function EventCard({
             {/* Opens upward and right-aligned: the card clips overflow, and
                 the space above the button is the card's own body. */}
             <AddToCalendarButton
-              events={[eventToCalendarInput(event, groomName, brideName, siteUrl)]}
-              filename={`${groomName}-weds-${brideName}-${event.id}`.toLowerCase()}
+              events={[eventToCalendarInput(event, allCouples(couples, wedsName), siteUrl)]}
+              filename={`chandrakar-wedding-${event.id}`}
               tone={dark ? "dark" : "light"}
               placement="top"
               align="end"
@@ -200,7 +203,7 @@ const COUNT_WORDS: Record<number, string> = {
   7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten",
 };
 
-export default function WeddingEvents({ events, groomName, brideName }: WeddingEventsProps) {
+export default function WeddingEvents({ events, couples }: WeddingEventsProps) {
   return (
     <section
       id="events"
@@ -230,16 +233,16 @@ export default function WeddingEvents({ events, groomName, brideName }: WeddingE
 
       <FlowerCorner position="bl" className="absolute bottom-6 left-0 h-24 w-24 opacity-60 sm:h-32 sm:w-32" />
 
-      {/* Flex-wrap rather than grid, so an uneven last row (five cards = 3 + 2)
-          sits centred instead of hugging the left edge. Widths subtract the
-          gap share: one 1.75rem gap per two columns, two per three. */}
-      <div className="mx-auto mt-12 flex max-w-7xl flex-wrap justify-center gap-6 sm:gap-7">
+      {/* Two columns, so the brothers' own ceremonies fit evenly with the shared
+          ones. Flex-wrap rather than grid, so an odd last card sits centred.
+          Widths subtract each column's share of the 1.75rem gap. */}
+      <div className="mx-auto mt-12 flex max-w-5xl flex-wrap justify-center gap-6 sm:gap-7">
         {events.map((event, index) => (
           <div
             key={event.id}
-            className="w-full md:w-[calc((100%-1.75rem)/2)] xl:w-[calc((100%-3.5rem)/3)]"
+            className="w-full md:w-[calc((100%-1.75rem)/2)]"
           >
-            <EventCard event={event} index={index} groomName={groomName} brideName={brideName} />
+            <EventCard event={event} index={index} couples={eventCouples(event, couples)} />
           </div>
         ))}
       </div>

@@ -3,16 +3,17 @@ The site's images. Photographs are wired up from `src/data/wedding.ts` as
 
 | File / folder | Used for |
 | --- | --- |
-| `couple/image1.jpeg` | The couple's photograph: the banner and the showcase |
-| `couple/web/` | Crops of `image1.jpeg` made by `npm run photos`: round portraits (`*-portrait.jpg`) and 3:4 solo frames for the showcase |
-| `ceremonies/` | One stock photo per ceremony card, from Pexels (free licence) |
-| `cards/cards.jpeg` | The printed invitation card: the source of every name, date and place. Not shown on the site |
+| `couple/pravin-triveni.jpeg` | Pravin and Triveni: the banner, the showcase and their ceremony card |
+| `couple/image1.jpeg` | Vivek and Amisha: the banner, the showcase and their ceremony card |
+| `couple/web/` | Crops of both photos made by `npm run photos`: round portraits (`*-portrait.jpg`) and 3:4 solo frames for the showcase |
+| `ceremonies/` | Stock photos for the shared ceremony cards, from Pexels (free licence) |
+| `cards/pravin-triveni.jpeg`, `cards/vivek-amisha.jpeg` | The printed invitation cards: the source of the names, dates and places. Not shown on the site |
 | `ganesh.png` | The Ganesha line drawing on the invitation card |
 | `placeholder.svg` | Shown automatically if an image fails to load |
 
-## Swapping the couple photo
+## Swapping a couple's photo
 
-Replace `couple/image1.jpeg`, adjust the crop boxes in
+Replace the file in `couple/`, adjust the crop boxes in
 `scripts/couple-photos.mjs` so each one frames the right face, and run
 `npm run photos`. It also rebuilds `public/og-image.jpg`, the link preview.
 

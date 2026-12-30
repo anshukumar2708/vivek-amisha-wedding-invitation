@@ -1,6 +1,6 @@
-﻿# Vivek & Amisha — Wedding Invitation
+﻿# Pravin & Triveni and Vivek & Amisha — Wedding Invitation
 
-A one-page online wedding invitation built with **Next.js 16**, **React 19**,
+A one-page online invitation to the weddings of two brothers, built with **Next.js 16**, **React 19**,
 **TypeScript** and **Tailwind CSS v4**.
 
 ## Getting started
@@ -24,13 +24,12 @@ npm run photos     # rebuild the photo crops and public/og-image.jpg
 
 **Everything on the page comes from one file: [`src/data/wedding.ts`](src/data/wedding.ts).**
 Its shape is documented in [`src/types/wedding.ts`](src/types/wedding.ts). The
-details are taken from the printed card, `public/images/cards/cards.jpeg`.
+details are taken from the two printed cards in `public/images/cards/`.
 
 | Key | What it controls |
 | --- | --- |
-| `groom`, `bride` | Names, parents, grandparents, address, portrait and showcase photos |
-| `events` | The ceremony cards: date, time, venue, description, photo, colour theme |
-| `banner` | The full-width photo slideshow at the top |
+| `couples` | One entry per brother, elder first: `groom` and `bride` (names, parents, grandparents, address, photos), the couple's `photo` (banner slide), `label` and `hashtag` |
+| `events` | The ceremony cards: date, time, venue, description, photo, colour theme. `couple` marks a ceremony as one couple's own |
 | `venue` | The address under the invitation card, and the page's search metadata |
 | `dateRange`, `countdownTarget` | The date shown everywhere, and the moment the countdown targets |
 | `nav` | The links in the footer |

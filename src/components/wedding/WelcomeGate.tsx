@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import Mandala from "@/components/decorations/Mandala";
 import { TypedText, useTypewriter } from "@/components/ui/Typewriter";
@@ -49,8 +49,7 @@ const BACKDROP =
 type Stage = "closed" | "opening" | "open";
 
 interface WelcomeGateProps {
-  groomName: string;
-  brideName: string;
+  couples: { groomName: string; brideName: string }[];
   dateLabel: string;
 }
 
@@ -62,7 +61,7 @@ function slice(position: string, size: string): CSSProperties {
 /**
  * Full-screen welcome cover shown on every visit and every refresh, opened
  * like a folded invitation card: top and bottom flaps first, then two inner
- * doors sealed with the couple's monogram.
+ * doors sealed with the couples' monograms.
  *
  * While the cover is up it plays its own welcome tune, tried as soon as the
  * page loads or is refreshed. Browsers (mobile Chrome especially) refuse sound
@@ -76,7 +75,7 @@ function slice(position: string, size: string): CSSProperties {
  * party poppers wait for. The invitation is fully rendered behind the cover,
  * so search engines and link previews still read every word of it.
  */
-export default function WelcomeGate({ groomName, brideName, dateLabel }: WelcomeGateProps) {
+export default function WelcomeGate({ couples, dateLabel }: WelcomeGateProps) {
   const [stage, setStage] = useState<Stage>("closed");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -296,7 +295,7 @@ export default function WelcomeGate({ groomName, brideName, dateLabel }: Welcome
         onPause={() => setPlaying(false)}
       />
 
-      {/* Stage 2 — the inner doors, sealed in the middle with a monogram. */}
+      {/* Stage 2 — the inner doors, sealed in the middle with the monograms. */}
       {(["left", "right"] as const).map((side) => (
         <div
           key={side}
@@ -321,13 +320,17 @@ export default function WelcomeGate({ groomName, brideName, dateLabel }: Welcome
           />
           {/* Each door carries half of the round seal, so it splits as they part. */}
           <span
-            className={`absolute top-1/2 flex h-24 w-24 -translate-y-1/2 items-center justify-center rounded-full border-2 border-gold-300 bg-[radial-gradient(circle_at_35%_30%,#f6e3a1,#c9a227_55%,#9c7b16)] font-script text-3xl text-maroon-800 shadow-[0_6px_18px_rgba(0,0,0,0.45)] ${
-              side === "left" ? "-right-12" : "-left-12"
+            className={`absolute top-1/2 flex h-28 w-28 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-gold-300 bg-[radial-gradient(circle_at_35%_30%,#f6e3a1,#c9a227_55%,#9c7b16)] font-script text-2xl leading-tight text-maroon-800 shadow-[0_6px_18px_rgba(0,0,0,0.45)] ${
+              side === "left" ? "-right-14" : "-left-14"
             }`}
           >
-            <ScriptName text={groomName[0]} />
-            <span className="mx-0.5 text-lg">♥</span>
-            <ScriptName text={brideName[0]} />
+            {couples.map(({ groomName, brideName }) => (
+              <span key={groomName} className="flex items-center">
+                <ScriptName text={groomName[0]} />
+                <span className="mx-1 text-base">♥</span>
+                <ScriptName text={brideName[0]} />
+              </span>
+            ))}
           </span>
         </div>
       ))}
@@ -384,20 +387,26 @@ export default function WelcomeGate({ groomName, brideName, dateLabel }: Welcome
             ॥ श्री गणेशाय नमः ॥
           </p>
           <p className="mt-[clamp(1rem,4.5dvh,3rem)] font-serif-alt text-xs leading-relaxed tracking-[0.3em] text-cream-200/85 uppercase sm:mt-6 sm:text-sm">
-            You are invited to the wedding of
+            You are invited to the weddings of
           </p>
 
           <h2
             id="welcome-heading"
-            className="gold-text mt-[clamp(0.75rem,3.5dvh,2.5rem)] flex flex-col items-center pb-2 font-script text-[clamp(2.75rem,8dvh,4.5rem)] leading-tight sm:mt-4 sm:text-7xl"
+            className="gold-text mt-[clamp(0.75rem,3.5dvh,2.5rem)] flex flex-col items-center pb-2 font-script text-[clamp(1.75rem,min(7dvh,10.5vw),4rem)] leading-tight whitespace-nowrap sm:mt-4 sm:text-6xl"
           >
-            <span>
-              <ScriptName text={groomName} />
-            </span>
-            <span className="text-[clamp(1.75rem,5dvh,2.75rem)] sm:text-5xl">&amp;</span>
-            <span>
-              <ScriptName text={brideName} />
-            </span>
+            {couples.map(({ groomName, brideName }, index) => (
+              <Fragment key={groomName}>
+                {index > 0 && (
+                  <span className="my-[clamp(0.25rem,1.5dvh,1rem)] font-body text-base leading-none sm:my-2">
+                    <span aria-hidden="true">✦</span>
+                    <span className="sr-only"> and </span>
+                  </span>
+                )}
+                <span>
+                  <ScriptName text={`${groomName} & ${brideName}`} />
+                </span>
+              </Fragment>
+            ))}
           </h2>
 
           <div className="mt-[clamp(0.75rem,3.5dvh,2.5rem)] flex items-center gap-3 sm:mt-4">

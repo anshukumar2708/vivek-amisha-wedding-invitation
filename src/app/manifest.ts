@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 
 import weddingData from "@/data/wedding";
+import { allCouples, wedsName } from "@/lib/couples";
 
-const { groom, bride, dateRange } = weddingData;
+const { couples, dateRange } = weddingData;
 
 /**
  * Web app manifest: names the invitation properly when a guest adds it to
@@ -10,9 +11,9 @@ const { groom, bride, dateRange } = weddingData;
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${groom.name} & ${bride.name} — Wedding Invitation`,
-    short_name: `${groom.shortName} & ${bride.shortName}`,
-    description: `${groom.name} weds ${bride.name} · ${dateRange}`,
+    name: `${allCouples(couples)} — Wedding Invitation`,
+    short_name: couples.map(({ groom }) => groom.shortName).join(" & ") + " Weddings",
+    description: `${allCouples(couples, wedsName)} · ${dateRange}`,
     start_url: "/",
     display: "standalone",
     background_color: "#fdf6ee",

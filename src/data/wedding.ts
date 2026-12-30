@@ -8,7 +8,8 @@ import type { WeddingData } from "@/types/wedding";
  * SOURCE
  * ---------------------------------------------------------------------------
  * All names, dates and places are taken from the printed card,
- * `public/images/cards/cards.jpeg` ("मंगल परिणय").
+ * `public/images/cards/pravin-triveni.jpeg` and `cards/vivek-amisha.jpeg`
+ * ("मंगल परिणय"). The brothers share the same dates and venue.
  *
  * The card prints no clock times - only the day, the tithi and, for the
  * Panigrahan, "गो.धु.बेला" (Godhuli bela, around sunset). The ISO `start` /
@@ -19,10 +20,11 @@ import type { WeddingData } from "@/types/wedding";
  * PHOTOGRAPHS
  * ---------------------------------------------------------------------------
  * Photographs live in `public/images/` and are referenced through `photo()`:
- *   couple/image1.jpeg - the couple's photograph (banner and gallery);
- *   couple/web/        - solo crops of it made by `npm run photos`
- *   ceremonies/        - one stock photograph per ceremony card (`events`),
- *                        free photos from Pexels (pexels.com/license).
+ *   couple/pravin-triveni.jpeg, couple/image1.jpeg (Vivek and Amisha)
+ *                 - the couples' photographs (banner, gallery, wedding cards);
+ *   couple/web/   - solo crops of them made by `npm run photos`
+ *   ceremonies/   - stock photographs for the shared ceremonies (`events`),
+ *                   free photos from Pexels (pexels.com/license).
  *
  * `focus` is a CSS `object-position` deciding which slice of a photo survives
  * a crop - it keeps faces inside the visible band.
@@ -31,8 +33,10 @@ import type { WeddingData } from "@/types/wedding";
 /** A photograph from `public/images/`. */
 const photo = (name: string) => `/images/${name}`;
 
-/** The couple's photograph: Vivek and Amisha seated together on a sofa. */
-const COUPLE = photo("couple/image1.jpeg");
+/** Pravin and Triveni holding a bouquet together. */
+const PRAVIN_TRIVENI = photo("couple/pravin-triveni.jpeg");
+/** Vivek and Amisha seated together on a sofa. */
+const VIVEK_AMISHA = photo("couple/image1.jpeg");
 
 // "विवाह स्थल ग्राम - भानसोज (आरंग) जिला - रायपुर (छ.ग.)" - every ceremony.
 const VENUE_NAME = "Village Bhansoj";
@@ -42,71 +46,152 @@ const VENUE_MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=Bhansoj+Arang+Raipur+Chhattisgarh";
 
 const weddingData: WeddingData = {
-  hashtag: "#VivekWedsAmisha",
   dateRange: "24 January 2027",
   // Barat Prasthan & Panigrahan at Godhuli bela, 24 January 2027.
   countdownTarget: "2027-01-24T17:30:00+05:30",
 
   invitationMessage:
     // `\n` splits it over two lines on the invitation card.
-    "invite you and your family to their son's wedding\nYou all are cordially invited",
+    "invite you and your family to the weddings of their two sons\nYou all are cordially invited",
 
-  groom: {
-    name: "Vivek Chandrakar",
-    shortName: "Vivek",
-    title: "The Groom",
-    father: "Salik Ram Chandrakar",
-    mother: "Indrani Chandrakar",
-    // "स्व." on the printed card is rendered as "Late".
-    grandparents: "Late Shri Sohanlal Chandrakar",
-    address: "Village Nara (Bhansoj), Dist. Raipur, Chhattisgarh",
-    bio: "Vivek, son of the Chandrakar family of Nara (Bhansoj), is the pride of his parents and the joy of his whole family.",
-    image: photo("couple/web/groom-portrait.jpg"),
-    alt: "Portrait of Vivek Chandrakar in a black shirt",
-    focus: "50% 40%",
-    gallery: [
-      {
-        src: photo("couple/web/groom.jpg"),
-        alt: "Vivek Chandrakar in a black shirt, smiling",
-        caption: "The Groom",
-        focus: "60% 30%",
+  couples: [
+    {
+      id: "pravin-triveni",
+      label: "Elder Brother's Wedding",
+      hashtag: "#PravinWedsTriveni",
+      photo: {
+        src: PRAVIN_TRIVENI,
+        alt: "Pravin Chandrakar and Triveni Chandrakar holding a bouquet together",
+        focus: "43% 15%",
       },
-      {
-        src: COUPLE,
-        alt: "Vivek and Amisha seated together on a sofa",
-        caption: "Side by Side",
-        focus: "50% 50%",
-      },
-    ],
-  },
 
-  bride: {
-    name: "Amisha Chandrakar",
-    shortName: "Amisha",
-    title: "The Bride",
-    father: "Dinesh Chandrakar",
-    // The card names only the bride's father.
-    grandparents: "Late Shri Ramdhan Chandrakar",
-    address: "Village Ghuchapali, Bagbahara, Dist. Mahasamund, Chhattisgarh",
-    bio: "Amisha, daughter of the Chandrakar family of Ghuchapali, brings her warm smile and gentle grace into her new home.",
-    image: photo("couple/web/bride-portrait.jpg"),
-    alt: "Portrait of Amisha Chandrakar in a teal saree",
-    focus: "50% 40%",
-    gallery: [
-      {
-        src: photo("couple/web/bride.jpg"),
-        alt: "Amisha Chandrakar in a teal saree and pearl necklace",
-        caption: "The Bride",
-        focus: "40% 30%",
+      groom: {
+        name: "Pravin Chandrakar",
+        shortName: "Pravin",
+        nickname: "Bhola",
+        title: "The Groom",
+        father: "Salik Ram Chandrakar",
+        mother: "Indrani Chandrakar",
+        grandparents: "Late Shri Sohanlal Chandrakar",
+        address: "Village Nara (Bhansoj), Dist. Raipur, Chhattisgarh",
+        bio: "Pravin, the elder son of the Chandrakar family of Nara (Bhansoj), is the pride of his parents and a loving big brother to Vivek.",
+        image: photo("couple/web/pravin-portrait.jpg"),
+        alt: "Portrait of Pravin Chandrakar in a white sherwani",
+        focus: "50% 40%",
+        gallery: [
+          {
+            src: photo("couple/web/pravin.jpg"),
+            alt: "Pravin Chandrakar in a white sherwani, smiling",
+            caption: "The Groom",
+            focus: "50% 30%",
+          },
+          {
+            src: PRAVIN_TRIVENI,
+            alt: "Pravin and Triveni holding a bouquet together",
+            caption: "Side by Side",
+            focus: "43% 50%",
+          },
+        ],
       },
-      {
-        src: COUPLE,
-        alt: "Amisha and Vivek seated together on a sofa",
-        caption: "Together",
-        focus: "50% 50%",
+
+      bride: {
+        name: "Triveni Chandrakar",
+        shortName: "Triveni",
+        nickname: "Sapna",
+        title: "The Bride",
+        father: "Komal Chandrakar",
+        mother: "Khileshwari Chandrakar",
+        grandparents: "Late Shri Romlal Chandrakar",
+        address: "Village Kelabadi, Dist. Durg, Chhattisgarh",
+        bio: "Triveni, daughter of the Chandrakar family of Kelabadi (Durg), brings her quiet grace and warmth into her new home.",
+        image: photo("couple/web/triveni-portrait.jpg"),
+        alt: "Portrait of Triveni Chandrakar in a lavender saree",
+        focus: "50% 40%",
+        gallery: [
+          {
+            src: photo("couple/web/triveni.jpg"),
+            alt: "Triveni Chandrakar in an embroidered lavender saree",
+            caption: "The Bride",
+            focus: "50% 30%",
+          },
+          {
+            src: PRAVIN_TRIVENI,
+            alt: "Triveni and Pravin holding a bouquet together",
+            caption: "Together",
+            focus: "43% 50%",
+          },
+        ],
       },
-    ],
-  },
+    },
+    {
+      id: "vivek-amisha",
+      label: "Younger Brother's Wedding",
+      hashtag: "#VivekWedsAmisha",
+      photo: {
+        src: VIVEK_AMISHA,
+        alt: "Vivek Chandrakar and Amisha Chandrakar seated together on a sofa",
+        // The photo is portrait (3:4), so wide screens show a band of it.
+        focus: "50% 38%",
+      },
+
+      groom: {
+        name: "Vivek Chandrakar",
+        shortName: "Vivek",
+        title: "The Groom",
+        father: "Salik Ram Chandrakar",
+        mother: "Indrani Chandrakar",
+        // "स्व." on the printed card is rendered as "Late".
+        grandparents: "Late Shri Sohanlal Chandrakar",
+        address: "Village Nara (Bhansoj), Dist. Raipur, Chhattisgarh",
+        bio: "Vivek, son of the Chandrakar family of Nara (Bhansoj), is the pride of his parents and the joy of his whole family.",
+        image: photo("couple/web/vivek-portrait.jpg"),
+        alt: "Portrait of Vivek Chandrakar in a black shirt",
+        focus: "50% 40%",
+        gallery: [
+          {
+            src: photo("couple/web/vivek.jpg"),
+            alt: "Vivek Chandrakar in a black shirt, smiling",
+            caption: "The Groom",
+            focus: "60% 30%",
+          },
+          {
+            src: VIVEK_AMISHA,
+            alt: "Vivek and Amisha seated together on a sofa",
+            caption: "Side by Side",
+            focus: "50% 50%",
+          },
+        ],
+      },
+
+      bride: {
+        name: "Amisha Chandrakar",
+        shortName: "Amisha",
+        title: "The Bride",
+        father: "Dinesh Chandrakar",
+        // The card names only the bride's father.
+        grandparents: "Late Shri Ramdhan Chandrakar",
+        address: "Village Ghuchapali, Bagbahara, Dist. Mahasamund, Chhattisgarh",
+        bio: "Amisha, daughter of the Chandrakar family of Ghuchapali, brings her warm smile and gentle grace into her new home.",
+        image: photo("couple/web/amisha-portrait.jpg"),
+        alt: "Portrait of Amisha Chandrakar in a teal saree",
+        focus: "50% 40%",
+        gallery: [
+          {
+            src: photo("couple/web/amisha.jpg"),
+            alt: "Amisha Chandrakar in a teal saree and pearl necklace",
+            caption: "The Bride",
+            focus: "40% 30%",
+          },
+          {
+            src: VIVEK_AMISHA,
+            alt: "Amisha and Vivek seated together on a sofa",
+            caption: "Together",
+            focus: "50% 50%",
+          },
+        ],
+      },
+    },
+  ],
 
   // In the order printed on the card ("मंगल परिणय"). `theme` only picks the
   // card's colour scheme from the five the design has.
@@ -122,14 +207,35 @@ const weddingData: WeddingData = {
       address: VENUE_ADDRESS,
       mapQuery: VENUE_MAP_QUERY,
       description:
-        "Haldi and tel are applied to the groom, the wedding mandap is raised and the Mayan rituals are performed with songs and blessings.",
+        "Haldi and tel are applied to the grooms, the wedding mandap is raised and the Mayan rituals are performed with songs and blessings.",
       theme: "haldi",
       icon: "🌼",
       image: photo("ceremonies/sakdi-rakhi.jpg"),
       alt: "Women of the family in yellow sarees celebrating a pre-wedding ritual together",
     },
     {
+      id: "barat-panigrahan-pravin",
+      couple: "pravin-triveni",
+      name: "Barat Prasthan & Panigrahan",
+      date: "24 January 2027",
+      start: "2027-01-24T17:30:00+05:30",
+      end: "2027-01-24T22:00:00+05:30",
+      time: "Sunday · Godhuli Bela · Magh Krishna Paksha 2",
+      // The venue printed on the card.
+      venue: VENUE_NAME,
+      address: VENUE_ADDRESS,
+      mapQuery: VENUE_MAP_QUERY,
+      description:
+        "The barat sets out with music and dance, and at the sacred hour of Godhuli Pravin and Triveni are joined in Panigrahan.",
+      theme: "barat",
+      icon: "🔥",
+      image: PRAVIN_TRIVENI,
+      alt: "Pravin and Triveni holding a bouquet together",
+      focus: "43% 0%",
+    },
+    {
       id: "barat-panigrahan",
+      couple: "vivek-amisha",
       name: "Barat Prasthan & Panigrahan",
       date: "24 January 2027",
       start: "2027-01-24T17:30:00+05:30",
@@ -143,8 +249,9 @@ const weddingData: WeddingData = {
         "The barat sets out from Nara to Ghuchapali, Bagbahara (Mahasamund), and at the sacred hour of Godhuli Vivek and Amisha are joined in Panigrahan.",
       theme: "barat",
       icon: "🔥",
-      image: photo("ceremonies/shubh-vivah.jpg"),
-      alt: "A bride and groom seated together during their Hindu wedding rituals, blessed by their families",
+      image: VIVEK_AMISHA,
+      alt: "Vivek and Amisha seated together on a sofa",
+      focus: "50% 55%",
     },
     {
       id: "ashirwad-samaroh",
@@ -156,22 +263,11 @@ const weddingData: WeddingData = {
       venue: VENUE_NAME,
       address: VENUE_ADDRESS,
       mapQuery: VENUE_MAP_QUERY,
-      description: "Bless the newlyweds as they begin their new life together.",
+      description: "Bless both newlywed couples as they begin their new lives together.",
       theme: "reception",
       icon: "🪔",
       image: photo("ceremonies/bhaat.jpg"),
       alt: "Hands holding an aarti thali with lit diyas, ready to welcome the guests",
-    },
-  ],
-
-  // The banner fills the whole screen width on every device. The photo is
-  // portrait (3:4), so wide screens show a band of it: `focus` keeps both
-  // faces in that band.
-  banner: [
-    {
-      src: COUPLE,
-      alt: "Vivek Chandrakar and Amisha Chandrakar seated together on a sofa",
-      focus: "50% 38%",
     },
   ],
 

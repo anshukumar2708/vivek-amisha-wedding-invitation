@@ -81,13 +81,78 @@ function SlidePhoto({
 
 interface PhotoBannerProps {
   slides: BannerSlide[];
-  groomName: string;
-  brideName: string;
+  /** The page's heading, naming every couple. */
+  heading: string;
   tagline?: string;
 }
 
 /**
- * Full-screen photo banner with the couple's names set over its lower third.
+ * One slide's title: the couple's names, then the tagline, typed in once
+ * `typing` is set. Keyed by slide, so every photo types its own names.
+ */
+function SlideTitle({
+  groomName,
+  brideName,
+  tagline,
+  typing,
+}: {
+  groomName: string;
+  brideName: string;
+  tagline: string;
+  typing: boolean;
+}) {
+  const { shown, caretLine } = useTypewriter(
+    [groomName, "&", brideName, tagline],
+    typing,
+    // Quick enough that the names are up for most of the slide's hold.
+    { letterMs: 75, linePauseMs: 150, keepCaret: false },
+  );
+
+  return (
+    <>
+      <Reveal variant="up" delay={200}>
+        <p
+          className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] font-display text-[clamp(2.75rem,8vw,6rem)] leading-[1.05] font-semibold text-cream-100 landscape:text-[clamp(2rem,min(6vw,8svh),5rem)]"
+        >
+          <span>
+            <TypedText text={groomName} shown={shown[0]} caret={caretLine === 0} />
+          </span>
+          {/* One gold glyph: it simply appears in its turn. */}
+          <span
+            className={`gold-text font-script text-[0.8em] font-normal transition-opacity duration-300 ${
+              shown[1] ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            &amp;
+          </span>
+          <span>
+            <TypedText text={brideName} shown={shown[2]} caret={caretLine === 2} />
+          </span>
+        </p>
+      </Reveal>
+
+      <Reveal variant="fade" delay={650}>
+        <div className="mt-[clamp(0.75rem,2svh,1.25rem)] flex items-center justify-center gap-3 sm:gap-5">
+          <span
+            aria-hidden="true"
+            className="h-px w-[clamp(2.5rem,10vw,7rem)] bg-gradient-to-r from-transparent to-gold-400"
+          />
+          <p className="font-serif-alt text-xs tracking-[0.3em] whitespace-nowrap text-marigold-300 uppercase sm:text-sm">
+            <TypedText text={tagline} shown={shown[3]} caret={caretLine === 3} />
+          </p>
+          <span
+            aria-hidden="true"
+            className="h-px w-[clamp(2.5rem,10vw,7rem)] bg-gradient-to-l from-transparent to-gold-400"
+          />
+        </div>
+      </Reveal>
+    </>
+  );
+}
+
+/**
+ * Full-screen photo banner, one slide per couple, with the names of the couple
+ * in the photo set over its lower third.
  * The faces sit in the upper-middle of each photo, so the title lives below
  * them on a maroon scrim instead of across them.
  *
@@ -99,8 +164,7 @@ interface PhotoBannerProps {
  */
 export default function PhotoBanner({
   slides,
-  groomName,
-  brideName,
+  heading,
   tagline = "Together Forever",
 }: PhotoBannerProps) {
   // `previous` stays painted beneath `active` while the reveal plays.
@@ -112,11 +176,6 @@ export default function PhotoBanner({
 
   // The title types itself in — names, then the tagline — once the doors open.
   const [typing, setTyping] = useState(false);
-  const { shown, caretLine } = useTypewriter(
-    [groomName, "&", brideName, tagline],
-    typing,
-    { letterMs: 180, linePauseMs: 400, keepCaret: false },
-  );
 
   useEffect(() => {
     let timer: number | undefined;
@@ -148,14 +207,15 @@ export default function PhotoBanner({
   const step = (by: number) => show((active + by + slides.length) % slides.length);
 
   useEffect(() => {
-    if (slides.length < 2) return;
+    // Held on the first couple until the welcome cover is opened.
+    if (!typing || slides.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Re-armed on every change, so picking a slide by hand restarts its full hold.
     const timer = window.setTimeout(() => {
       setShown({ active: (active + 1) % slides.length, previous: active });
     }, SLIDE_MS);
     return () => window.clearTimeout(timer);
-  }, [active, slides.length]);
+  }, [active, slides.length, typing]);
 
   return (
     <section
@@ -226,7 +286,7 @@ export default function PhotoBanner({
                   }`}
               >
                 {/* Fills over the hold, showing how long until the next photo. */}
-                {isActive && (
+                {isActive && typing && (
                   <span
                     key={active}
                     aria-hidden="true"
@@ -242,43 +302,19 @@ export default function PhotoBanner({
 
       {/* The title sits on the bottom of the photo on every screen. */}
       <div className="absolute inset-x-0 bottom-0 flex w-full flex-col justify-center px-4 pb-[2.125rem] text-center drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)] landscape:px-24 landscape:pb-[clamp(1.25rem,6svh,3.5rem)]">
-        <Reveal variant="up" delay={200}>
-          <h1
-            id="banner-heading"
-            className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] font-display text-[clamp(2.75rem,8vw,6rem)] leading-[1.05] font-semibold text-cream-100 landscape:text-[clamp(2rem,min(6vw,8svh),5rem)]"
-          >
-            <span>
-              <TypedText text={groomName} shown={shown[0]} caret={caretLine === 0} />
-            </span>
-            {/* One gold glyph: it simply appears in its turn. */}
-            <span
-              className={`gold-text font-script text-[0.8em] font-normal transition-opacity duration-300 ${
-                shown[1] ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              &amp;
-            </span>
-            <span>
-              <TypedText text={brideName} shown={shown[2]} caret={caretLine === 2} />
-            </span>
-          </h1>
-        </Reveal>
-
-        <Reveal variant="fade" delay={650}>
-          <div className="mt-[clamp(0.75rem,2svh,1.25rem)] flex items-center justify-center gap-3 sm:gap-5">
-            <span
-              aria-hidden="true"
-              className="h-px w-[clamp(2.5rem,10vw,7rem)] bg-gradient-to-r from-transparent to-gold-400"
-            />
-            <p className="font-serif-alt text-xs tracking-[0.3em] whitespace-nowrap text-marigold-300 uppercase sm:text-sm">
-              <TypedText text={tagline} shown={shown[3]} caret={caretLine === 3} />
-            </p>
-            <span
-              aria-hidden="true"
-              className="h-px w-[clamp(2.5rem,10vw,7rem)] bg-gradient-to-l from-transparent to-gold-400"
-            />
-          </div>
-        </Reveal>
+        <h1 id="banner-heading" className="sr-only">
+          {heading}
+        </h1>
+        {/* Read out through the heading and each photo's alt text instead. */}
+        <div aria-hidden="true">
+          <SlideTitle
+            key={slides[active].src}
+            groomName={slides[active].groomName}
+            brideName={slides[active].brideName}
+            tagline={tagline}
+            typing={typing}
+          />
+        </div>
       </div>
 
       {/* Bouncing arrow hinting that the invitation continues below. It sits

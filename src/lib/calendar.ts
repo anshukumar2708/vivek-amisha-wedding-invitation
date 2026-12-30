@@ -17,12 +17,12 @@ export interface CalendarEventInput {
 
 /**
  * Title every calendar entry "<Groom> weds <Bride> · <Ceremony>", so guests see
- * whose wedding it is at a glance in a busy week view.
+ * whose wedding it is at a glance in a busy week view. `couples` is that first
+ * part; a shared ceremony names both couples.
  */
 export function eventToCalendarInput(
   event: WeddingEvent,
-  groomName: string,
-  brideName: string,
+  couples: string,
   siteUrl?: string,
 ): CalendarEventInput {
   const place = event.mapQuery ?? `${event.venue}, ${event.address}`;
@@ -30,7 +30,7 @@ export function eventToCalendarInput(
 
   return {
     id: event.id,
-    title: `${groomName} weds ${brideName} · ${event.name}`,
+    title: `${couples} · ${event.name}`,
     description: [
       event.description,
       "",
@@ -132,7 +132,7 @@ function buildIcs(events: CalendarEventInput[]): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Vivek weds Amisha//Wedding Invitation//EN",
+    "PRODID:-//Pravin weds Triveni and Vivek weds Amisha//Wedding Invitation//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     ...vevents,

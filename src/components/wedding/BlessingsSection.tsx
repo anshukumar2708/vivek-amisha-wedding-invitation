@@ -143,7 +143,7 @@ export default function BlessingsSection({
     if (Array.from(message.trim()).length < 2) {
       setFeedback({
         kind: "error",
-        text: "Please write a blessing for the couple.",
+        text: "Please write a blessing for the couples.",
       });
       return;
     }
@@ -278,7 +278,7 @@ export default function BlessingsSection({
                     )
                   }
                   rows={5}
-                  placeholder="Write your blessing for the couple…"
+                  placeholder="Write your blessing for the couples…"
                   className={`${field} resize-none leading-relaxed`}
                 />
               </label>
@@ -406,7 +406,7 @@ export default function BlessingsSection({
                 🌸
               </p>
               <p className="mt-3 font-display text-2xl font-semibold text-maroon-800">
-                Be the first to bless the couple
+                Be the first to bless the couples
               </p>
               <p className="mt-2 text-ink-soft">
                 Your wishes will appear here for everyone to see.

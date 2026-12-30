@@ -1,14 +1,15 @@
 import WeddingImage from "@/components/ui/WeddingImage";
-import type { Partner } from "@/types/wedding";
+import type { Couple, Partner } from "@/types/wedding";
 import FloralDivider from "@/components/decorations/FloralDivider";
 import Mandala from "@/components/decorations/Mandala";
+import CoupleHeading from "@/components/ui/CoupleHeading";
+import { coupleName } from "@/lib/couples";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import ScriptName from "@/components/ui/ScriptName";
 
 interface CoupleShowcaseProps {
-  groom: Partner;
-  bride: Partner;
+  couples: Couple[];
 }
 
 /**
@@ -117,7 +118,7 @@ function ShowcaseStack({
         </div>
 
         <div className="mt-6 text-center sm:mt-2">
-          <h3 className="font-display text-2xl font-semibold sm:text-3xl">{partner.name}</h3>
+          <h4 className="font-display text-2xl font-semibold sm:text-3xl">{partner.name}</h4>
           <FloralDivider className="my-3 w-40" />
           <p className="font-serif-alt text-[0.62rem] tracking-[0.24em] text-marigold-600 uppercase">
             {partner.title}
@@ -128,7 +129,7 @@ function ShowcaseStack({
   );
 }
 
-export default function CoupleShowcase({ groom, bride }: CoupleShowcaseProps) {
+export default function CoupleShowcase({ couples }: CoupleShowcaseProps) {
   return (
     <section
       id="photos"
@@ -146,14 +147,19 @@ export default function CoupleShowcase({ groom, bride }: CoupleShowcaseProps) {
         id="showcase-heading"
         eyebrow="Through the lens"
         script="A closer look at"
-        title="The Bride & Groom"
-        subtitle="A handful of favourite frames from the months leading up to the wedding."
+        title="The Brides & Grooms"
+        subtitle="A handful of favourite frames from the months leading up to the weddings."
       />
 
-      <div className="mx-auto mt-14 grid max-w-6xl gap-14 sm:gap-20 lg:grid-cols-2 lg:gap-10">
-        <ShowcaseStack partner={groom} accent="warm" />
-        <ShowcaseStack partner={bride} accent="rose" flip />
-      </div>
+      {couples.map((couple) => (
+        <div key={couple.id} className="mt-14 sm:mt-20">
+          <CoupleHeading label={couple.label} name={coupleName(couple)} />
+          <div className="mx-auto mt-10 grid max-w-6xl gap-14 sm:gap-20 lg:grid-cols-2 lg:gap-10">
+            <ShowcaseStack partner={couple.groom} accent="warm" />
+            <ShowcaseStack partner={couple.bride} accent="rose" flip />
+          </div>
+        </div>
+      ))}
     </section>
   );
 }

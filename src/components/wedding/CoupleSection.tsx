@@ -1,14 +1,15 @@
 import WeddingImage from "@/components/ui/WeddingImage";
-import type { Partner } from "@/types/wedding";
+import type { Couple, Partner } from "@/types/wedding";
 import FlowerCorner from "@/components/decorations/FlowerCorner";
 import FloralDivider from "@/components/decorations/FloralDivider";
 import Mandala from "@/components/decorations/Mandala";
+import CoupleHeading from "@/components/ui/CoupleHeading";
+import { coupleName } from "@/lib/couples";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 interface CoupleSectionProps {
-  groom: Partner;
-  bride: Partner;
+  couples: Couple[];
 }
 
 function PartnerCard({
@@ -61,9 +62,12 @@ function PartnerCard({
         </div>
 
         <p className="eyebrow mt-6 text-[0.62rem]">{partner.title}</p>
-        <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl lg:text-4xl">
+        <h4 className="mt-2 font-display text-2xl font-semibold sm:text-3xl lg:text-4xl">
           {partner.name}
-        </h3>
+        </h4>
+        {partner.nickname ? (
+          <p className="mt-1 font-display text-lg text-ink-soft italic">({partner.nickname})</p>
+        ) : null}
 
         <FloralDivider className="my-4" />
 
@@ -107,7 +111,7 @@ function PartnerCard({
   );
 }
 
-export default function CoupleSection({ groom, bride }: CoupleSectionProps) {
+export default function CoupleSection({ couples }: CoupleSectionProps) {
   return (
     <section
       id="couple"
@@ -127,37 +131,42 @@ export default function CoupleSection({ groom, bride }: CoupleSectionProps) {
         id="couple-heading"
         eyebrow="The Beginning"
         script="Meet the"
-        title="Bride & Groom"
-        subtitle="Two families, two stories, and one very long love of good food — here are the people this celebration belongs to."
+        title="Brides & Grooms"
+        subtitle="Two brothers, two love-filled beginnings, and one big family celebration — here are the people it belongs to."
       />
 
-      <div className="mx-auto mt-12 grid max-w-6xl items-stretch gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
-        <PartnerCard partner={groom} icon="🤵🏽" accent="warm" variant="left" />
+      {couples.map((couple) => (
+        <div key={couple.id} className="mt-14">
+          <CoupleHeading label={couple.label} name={coupleName(couple)} />
+          <div className="mx-auto mt-8 grid max-w-6xl items-stretch gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+            <PartnerCard partner={couple.groom} icon="🤵🏽" accent="warm" variant="left" />
 
-        {/* Central ornament — becomes a horizontal divider on mobile */}
-        <Reveal variant="scale" delay={150} className="flex items-center justify-center">
-          <div className="relative flex flex-col items-center">
-            <span
-              aria-hidden="true"
-              className="hidden w-px flex-1 bg-gradient-to-b from-transparent via-gold-500/60 to-transparent lg:block lg:h-32"
-            />
-            <span className="relative my-3 flex h-20 w-20 items-center justify-center rounded-full border border-gold-500/50 bg-cream-100 shadow-gold sm:h-24 sm:w-24">
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#c9a227,#ff7a00,#c1121f,#c9a227)] opacity-50 blur-[3px] motion-safe:animate-[spin_20s_linear_infinite]"
-              />
-              <span className="relative font-script text-4xl text-maroon-700 sm:text-5xl">&amp;</span>
-            </span>
-            <span
-              aria-hidden="true"
-              className="hidden w-px flex-1 bg-gradient-to-b from-transparent via-gold-500/60 to-transparent lg:block lg:h-32"
-            />
-            <FloralDivider className="w-48 lg:hidden" />
+            {/* Central ornament — becomes a horizontal divider on mobile */}
+            <Reveal variant="scale" delay={150} className="flex items-center justify-center">
+              <div className="relative flex flex-col items-center">
+                <span
+                  aria-hidden="true"
+                  className="hidden w-px flex-1 bg-gradient-to-b from-transparent via-gold-500/60 to-transparent lg:block lg:h-32"
+                />
+                <span className="relative my-3 flex h-20 w-20 items-center justify-center rounded-full border border-gold-500/50 bg-cream-100 shadow-gold sm:h-24 sm:w-24">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#c9a227,#ff7a00,#c1121f,#c9a227)] opacity-50 blur-[3px] motion-safe:animate-[spin_20s_linear_infinite]"
+                  />
+                  <span className="relative font-script text-4xl text-maroon-700 sm:text-5xl">&amp;</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="hidden w-px flex-1 bg-gradient-to-b from-transparent via-gold-500/60 to-transparent lg:block lg:h-32"
+                />
+                <FloralDivider className="w-48 lg:hidden" />
+              </div>
+            </Reveal>
+
+            <PartnerCard partner={couple.bride} icon="👰🏽" accent="rose" variant="right" />
           </div>
-        </Reveal>
-
-        <PartnerCard partner={bride} icon="👰🏽" accent="rose" variant="right" />
-      </div>
+        </div>
+      ))}
     </section>
   );
 }

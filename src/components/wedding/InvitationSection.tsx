@@ -5,6 +5,8 @@ import type { Partner, WeddingData } from "@/types/wedding";
 import FlowerCorner from "@/components/decorations/FlowerCorner";
 import FloralDivider from "@/components/decorations/FloralDivider";
 import Mandala from "@/components/decorations/Mandala";
+import CoupleHeading from "@/components/ui/CoupleHeading";
+import { allCouples, coupleName } from "@/lib/couples";
 import Reveal from "@/components/ui/Reveal";
 import ScriptName from "@/components/ui/ScriptName";
 
@@ -80,6 +82,11 @@ function FamilyBlock({
         <p className="mt-4 text-center font-script text-5xl leading-tight text-maroon-700 sm:text-6xl lg:text-7xl">
           <ScriptName text={partner.name} />
         </p>
+        {partner.nickname ? (
+          <p className="mt-1 text-center font-display text-lg text-ink-soft italic sm:text-xl">
+            ({partner.nickname})
+          </p>
+        ) : null}
       </Reveal>
 
       <Reveal variant="fade" delay={delay + 200}>
@@ -112,7 +119,9 @@ function FamilyBlock({
  * parents the way a traditional Indian invitation does.
  */
 export default function InvitationSection({ data }: InvitationSectionProps) {
-  const { groom, bride, dateRange, invitationMessage, venue } = data;
+  const { couples, dateRange, invitationMessage, venue } = data;
+  // The grooms are brothers, so either one names the hosts.
+  const { father, mother } = couples[0].groom;
 
   return (
     <section
@@ -161,15 +170,13 @@ export default function InvitationSection({ data }: InvitationSectionProps) {
             <p className="eyebrow mt-4">With the blessings of our elders</p>
           </Reveal>
 
-          {/* The groom's parents are the hosts — they invite the guests to
-              their son's wedding, as a traditional groom's-side card reads. */}
+          {/* The grooms' parents are the hosts — they invite the guests to
+              their sons' weddings, as a traditional groom's-side card reads. */}
           <Reveal delay={300}>
             <p className="mt-6 font-display text-xl font-semibold text-maroon-800 sm:text-2xl">
               <PairedNames
                 names={
-                  groom.mother
-                    ? `Shri ${groom.father} & Smt. ${groom.mother}`
-                    : `Shri ${groom.father}`
+                  mother ? `Shri ${father} & Smt. ${mother}` : `Shri ${father}`
                 }
               />
             </p>
@@ -182,38 +189,44 @@ export default function InvitationSection({ data }: InvitationSectionProps) {
           </Reveal>
 
           <h2 id="invitation-heading" className="sr-only">
-            The wedding of {groom.name} and {bride.name}
+            The weddings of {allCouples(couples)}
           </h2>
 
-          <FamilyBlock
-            partner={groom}
-            grandLabel="Grandson of"
-            childLabel="Son of"
-            variant="left"
-            delay={450}
-          />
+          {couples.map((couple, index) => (
+            <div key={couple.id} className={index > 0 ? "mt-14" : "mt-10"}>
+              <CoupleHeading label={couple.label} name={coupleName(couple)} />
 
-          {/* "संग" on the printed card. */}
-          <Reveal variant="scale" delay={650}>
-            <div
-              aria-hidden="true"
-              className="my-5 flex items-center justify-center gap-3 font-serif-alt text-xs tracking-[0.35em] text-marigold-600 uppercase sm:text-sm"
-            >
-              <span className="h-px w-10 bg-gold-400/70 sm:w-16" />
-              <span className="text-[0.6rem] text-rose-pink-500">♥</span>
-              with
-              <span className="text-[0.6rem] text-rose-pink-500">♥</span>
-              <span className="h-px w-10 bg-gold-400/70 sm:w-16" />
+              <FamilyBlock
+                partner={couple.groom}
+                grandLabel="Grandson of"
+                childLabel="Son of"
+                variant="left"
+                delay={450}
+              />
+
+              {/* "संग" on the printed card. */}
+              <Reveal variant="scale" delay={650}>
+                <div
+                  aria-hidden="true"
+                  className="my-5 flex items-center justify-center gap-3 font-serif-alt text-xs tracking-[0.35em] text-marigold-600 uppercase sm:text-sm"
+                >
+                  <span className="h-px w-10 bg-gold-400/70 sm:w-16" />
+                  <span className="text-[0.6rem] text-rose-pink-500">♥</span>
+                  with
+                  <span className="text-[0.6rem] text-rose-pink-500">♥</span>
+                  <span className="h-px w-10 bg-gold-400/70 sm:w-16" />
+                </div>
+              </Reveal>
+
+              <FamilyBlock
+                partner={couple.bride}
+                grandLabel="Granddaughter of"
+                childLabel="Daughter of"
+                variant="right"
+                delay={750}
+              />
             </div>
-          </Reveal>
-
-          <FamilyBlock
-            partner={bride}
-            grandLabel="Granddaughter of"
-            childLabel="Daughter of"
-            variant="right"
-            delay={750}
-          />
+          ))}
 
           <Reveal delay={950}>
             <FloralDivider className="my-7" />
@@ -251,7 +264,7 @@ export default function InvitationSection({ data }: InvitationSectionProps) {
               With warm regards
             </p>
             <p className="mt-1 font-script text-3xl text-maroon-700 sm:text-4xl">
-              {groom.father.split(" ").at(-1)}&apos;s Family
+              {father.split(" ").at(-1)}&apos;s Family
             </p>
           </Reveal>
 
