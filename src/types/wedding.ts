@@ -19,6 +19,8 @@ export interface Partner {
    */
   grandparents?: string;
   bio: string;
+  /** Home village, shown on the invitation card. Omit to leave the row out. */
+  village?: string;
   /** Home address, shown on the couple card. Omit to leave the row out. */
   address?: string;
   image: string;
@@ -69,7 +71,6 @@ export interface WeddingEvent {
   description: string;
   /** Picks the card's colour scheme. */
   theme: EventTheme;
-  icon: string;
   image: string;
   alt: string;
   /** CSS `object-position` for the crop. Omit for the centre. */

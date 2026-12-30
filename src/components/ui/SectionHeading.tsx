@@ -7,8 +7,6 @@ interface SectionHeadingProps {
   /** Rendered in the script face above the main title. */
   script?: string;
   subtitle?: string;
-  /** Light copy for use on the dark maroon sections. */
-  tone?: "dark" | "light";
   id?: string;
 }
 
@@ -17,22 +15,17 @@ export default function SectionHeading({
   title,
   script,
   subtitle,
-  tone = "dark",
   id,
 }: SectionHeadingProps) {
-  const light = tone === "light";
-
   return (
     <Reveal className="mx-auto max-w-3xl px-2 text-center">
       {eyebrow ? (
-        <p className={`eyebrow mb-3 ${light ? "text-gold-300" : ""}`}>{eyebrow}</p>
+        <p className="eyebrow mb-3">{eyebrow}</p>
       ) : null}
 
       {script ? (
         <p
-          className={`font-script text-3xl leading-none sm:text-4xl ${
-            light ? "text-marigold-300" : "text-rose-pink-500"
-          }`}
+          className="font-script text-3xl leading-none text-rose-pink-500 sm:text-4xl"
         >
           {script}
         </p>
@@ -40,20 +33,16 @@ export default function SectionHeading({
 
       <h2
         id={id}
-        className={`mt-2 text-3xl leading-tight font-semibold sm:text-4xl lg:text-5xl ${
-          light ? "text-cream-100" : "festive-text"
-        }`}
+        className="festive-text mt-2 text-3xl leading-tight font-semibold sm:text-4xl lg:text-5xl"
       >
         {title}
       </h2>
 
-      <FloralDivider tone={light ? "light" : "dark"} className="my-5" />
+      <FloralDivider className="my-5" />
 
       {subtitle ? (
         <p
-          className={`mx-auto max-w-2xl text-base leading-relaxed sm:text-lg ${
-            light ? "text-cream-200/85" : "text-ink-soft"
-          }`}
+          className="mx-auto max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg"
         >
           {subtitle}
         </p>

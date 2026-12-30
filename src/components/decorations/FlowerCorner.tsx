@@ -4,7 +4,6 @@ interface FlowerCornerProps {
   position?: Corner;
   /** Tailwind size classes; keep corners small on mobile so text stays clear. */
   className?: string;
-  tone?: "dark" | "light";
 }
 
 const ROTATION: Record<Corner, string> = {
@@ -28,11 +27,10 @@ const PLACEMENT: Record<Corner, string> = {
 export default function FlowerCorner({
   position = "tl",
   className = "h-20 w-20 sm:h-28 sm:w-28",
-  tone = "dark",
 }: FlowerCornerProps) {
-  const vine = tone === "light" ? "#93c9a8" : "#2e6b4f";
-  const bloom = tone === "light" ? "#ffc45c" : "#c1121f";
-  const accent = tone === "light" ? "#e6be8a" : "#c9a227";
+  const vine = "#2e6b4f";
+  const bloom = "#c1121f";
+  const accent = "#c9a227";
 
   return (
     <svg

@@ -70,6 +70,7 @@ function FamilyBlock({
         ? `Smt. ${partner.mother} & Shri ${partner.father}`
         : `Shri ${partner.father}`,
     },
+    partner.village && { label: "Village", names: partner.village },
   ].filter((row): row is { label: string; names: string } => Boolean(row));
 
   return (

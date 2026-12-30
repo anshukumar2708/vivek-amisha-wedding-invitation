@@ -17,7 +17,7 @@ const REVEAL_MS = 1600;
 /** Horizontal travel, in px, that counts as a swipe on touch screens. */
 const SWIPE_PX = 50;
 /** Number of `bannerKenBurns*` keyframes in globals.css. */
-const CAMERA_MOVES = 4;
+const CAMERA_MOVES = 2;
 /** Wait after the doors start parting, so the title types onto a clear view. */
 const TYPE_AFTER_OPEN_MS = 700;
 

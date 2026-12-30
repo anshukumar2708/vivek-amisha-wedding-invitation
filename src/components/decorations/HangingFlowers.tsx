@@ -2,11 +2,9 @@ interface HangingFlowersProps {
   className?: string;
   /** Number of strands across the width. */
   strands?: number;
-  tone?: "warm" | "cool";
 }
 
-const WARM = ["#ff7a00", "#f9a620", "#c1121f", "#ffc45c", "#e75480"];
-const COOL = ["#e6be8a", "#ffc45c", "#f2789f", "#93c9a8", "#ff9f45"];
+const PALETTE = ["#e6be8a", "#ffc45c", "#f2789f", "#93c9a8", "#ff9f45"];
 
 /**
  * Marigold strands hanging from the top edge of a section, the way garlands are
@@ -15,10 +13,7 @@ const COOL = ["#e6be8a", "#ffc45c", "#f2789f", "#93c9a8", "#ff9f45"];
 export default function HangingFlowers({
   className = "",
   strands = 16,
-  tone = "warm",
 }: HangingFlowersProps) {
-  const palette = tone === "warm" ? WARM : COOL;
-
   return (
     <div
       aria-hidden="true"
@@ -48,7 +43,7 @@ export default function HangingFlowers({
                   height: `${11 - f * 0.7}px`,
                   marginTop: "-1px",
                   background: `radial-gradient(circle at 32% 30%, #fff3d0, ${
-                    palette[(i + f) % palette.length]
+                    PALETTE[(i + f) % PALETTE.length]
                   })`,
                   boxShadow: "0 1px 2px rgba(107,15,26,0.25)",
                 }}

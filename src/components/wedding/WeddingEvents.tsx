@@ -20,8 +20,6 @@ interface WeddingEventsProps {
 interface ThemeStyle {
   /** Card surface. */
   surface: string;
-  /** Ribbon / badge. */
-  badge: string;
   /** Accent text. */
   accent: string;
   /** Decorative pattern overlay on the image. */
@@ -34,7 +32,6 @@ const THEMES: Record<EventTheme, ThemeStyle> = {
   haldi: {
     surface:
       "bg-gradient-to-br from-marigold-100 via-cream-100 to-marigold-300/50 border-marigold-400/50",
-    badge: "bg-gradient-to-r from-marigold-400 to-marigold-600 text-maroon-900",
     accent: "text-marigold-600",
     overlay: "from-marigold-500/45 via-marigold-400/10 to-transparent",
     motif: "🌼 ✦ 🌻 ✦ 🌼",
@@ -44,7 +41,6 @@ const THEMES: Record<EventTheme, ThemeStyle> = {
   barat: {
     surface:
       "bg-gradient-to-br from-maroon-800 via-maroon-700 to-maroon-900 border-gold-500/60 ring-2 ring-gold-400/40",
-    badge: "bg-gradient-to-r from-gold-500 to-gold-300 text-maroon-900",
     accent: "text-gold-300",
     overlay: "from-maroon-900/70 via-maroon-800/20 to-transparent",
     motif: "🪔 ✦ 🔥 ✦ 🪔",
@@ -52,7 +48,6 @@ const THEMES: Record<EventTheme, ThemeStyle> = {
   reception: {
     surface:
       "bg-gradient-to-br from-maroon-800 via-maroon-700 to-maroon-900 border-gold-500/50",
-    badge: "bg-gradient-to-r from-gold-500 to-gold-300 text-maroon-900",
     accent: "text-gold-300",
     overlay: "from-maroon-900/70 via-maroon-800/20 to-transparent",
     motif: "✨ ✦ 🥂 ✦ ✨",
@@ -108,12 +103,6 @@ function EventCard({
             className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold-300 to-transparent"
           />
 
-          {/* <span
-            className={`absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-serif-alt text-[0.68rem] tracking-[0.14em] uppercase shadow-md ${theme.badge}`}
-          >
-            <span aria-hidden="true">{event.icon}</span>
-            Ceremony {String(index + 1).padStart(2, "0")}
-          </span> */}
         </div>
 
         <div className="flex flex-1 flex-col px-6 pt-4 pb-6 sm:px-7 sm:pt-5 sm:pb-7">
@@ -220,7 +209,7 @@ export default function WeddingEvents({ events, couples }: WeddingEventsProps) {
         />
       </div>
 
-      <HangingFlowers className="h-16 px-2 opacity-80 sm:h-20" strands={14} tone="cool" />
+      <HangingFlowers className="h-16 px-2 opacity-80 sm:h-20" strands={14} />
 
       <div className="pt-10">
         <SectionHeading

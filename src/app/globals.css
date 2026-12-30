@@ -9,20 +9,12 @@
   --color-maroon-800: #4a0d14;
   --color-maroon-700: #6b0f1a;
   --color-maroon-600: #8a1224;
-  --color-maroon-500: #a5162c;
 
-  --color-royal-600: #b31b1b;
   --color-royal-500: #c1121f;
-  --color-royal-400: #d93b3b;
 
   --color-rose-pink-600: #c2185b;
   --color-rose-pink-500: #e75480;
   --color-rose-pink-400: #f2789f;
-  --color-rose-pink-200: #fbd3e0;
-
-  --color-peach-400: #ffb38a;
-  --color-peach-300: #ffcba4;
-  --color-peach-200: #ffe0cc;
 
   --color-marigold-600: #e8760a;
   --color-marigold-500: #ff7a00;
@@ -35,13 +27,10 @@
   --color-gold-500: #c9a227;
   --color-gold-400: #d9b64a;
   --color-gold-300: #e6be8a;
-  --color-gold-200: #f2dcae;
 
   --color-leaf-700: #1f4d38;
   --color-leaf-600: #2e6b4f;
   --color-leaf-500: #4c9a6a;
-  --color-leaf-300: #93c9a8;
-  --color-leaf-100: #ddefe3;
 
   --color-cream-100: #fff7ec;
   --color-cream-200: #fdf0dd;
@@ -391,24 +380,6 @@
   }
   to {
     transform: scale(1.07) translate(1.5%, -1%);
-  }
-}
-
-@keyframes bannerKenBurns2 {
-  from {
-    transform: scale(1.07) translate(1.5%, 0);
-  }
-  to {
-    transform: scale(1.03) translate(-1.5%, 0);
-  }
-}
-
-@keyframes bannerKenBurns3 {
-  from {
-    transform: scale(1.03) translate(0, 1%);
-  }
-  to {
-    transform: scale(1.08) translate(0, -1%);
   }
 }
 

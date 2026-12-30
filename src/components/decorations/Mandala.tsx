@@ -3,8 +3,6 @@ interface MandalaProps {
   /** Stroke colour; defaults to a soft gold. */
   color?: string;
   opacity?: number;
-  /** Slowly rotates when motion is allowed. */
-  spin?: boolean;
 }
 
 /**
@@ -15,7 +13,6 @@ export default function Mandala({
   className = "",
   color = "#c9a227",
   opacity = 0.16,
-  spin = true,
 }: MandalaProps) {
   // Kept deliberately sparse — these are faint background ornaments, and every
   // extra petal is a DOM node repeated across a dozen instances.
@@ -31,9 +28,7 @@ export default function Mandala({
       viewBox="0 0 400 400"
       aria-hidden="true"
       role="presentation"
-      className={`pointer-events-none select-none ${
-        spin ? "motion-safe:animate-[spin_60s_linear_infinite]" : ""
-      } ${className}`}
+      className={`pointer-events-none select-none motion-safe:animate-[spin_60s_linear_infinite] ${className}`}
       fill="none"
       style={{ opacity }}
     >

@@ -1,14 +1,7 @@
 interface MarigoldBorderProps {
-  className?: string;
   /** Which edge the flowers sit on. */
-  edge?: "top" | "bottom";
-  tone?: "warm" | "cool";
+  edge: "top" | "bottom";
 }
-
-const PALETTES = {
-  warm: { a: "#ff7a00", b: "#f9a620", c: "#e8760a" },
-  cool: { a: "#c1121f", b: "#e75480", c: "#a5162c" },
-} as const;
 
 /**
  * A dense marigold rope running along a section edge — the warm seam between two
@@ -17,18 +10,12 @@ const PALETTES = {
  * Drawn with layered radial gradients on a single element rather than ~60 spans,
  * which keeps the page's DOM light on phones.
  */
-export default function MarigoldBorder({
-  className = "",
-  edge = "bottom",
-  tone = "warm",
-}: MarigoldBorderProps) {
-  const { a, b, c } = PALETTES[tone];
-
+export default function MarigoldBorder({ edge }: MarigoldBorderProps) {
   // Two offset rows of blooms plus a highlight row, giving a hand-strung look.
   const backgroundImage = [
-    `radial-gradient(circle at 7px 11px, #fff4d6 1.5px, ${a} 6.5px, transparent 7px)`,
-    `radial-gradient(circle at 18px 9px, #fff4d6 1.5px, ${b} 5.5px, transparent 6px)`,
-    `radial-gradient(circle at 29px 12px, #fff4d6 1.5px, ${c} 6px, transparent 6.5px)`,
+    `radial-gradient(circle at 7px 11px, #fff4d6 1.5px, #ff7a00 6.5px, transparent 7px)`,
+    `radial-gradient(circle at 18px 9px, #fff4d6 1.5px, #f9a620 5.5px, transparent 6px)`,
+    `radial-gradient(circle at 29px 12px, #fff4d6 1.5px, #e8760a 6px, transparent 6.5px)`,
   ].join(", ");
 
   return (
@@ -36,7 +23,7 @@ export default function MarigoldBorder({
       aria-hidden="true"
       className={`pointer-events-none absolute inset-x-0 h-6 overflow-hidden ${
         edge === "top" ? "top-0 -translate-y-1/2" : "bottom-0 translate-y-1/2"
-      } ${className}`}
+      }`}
       style={{
         backgroundImage,
         backgroundSize: "38px 24px",
